@@ -5,11 +5,22 @@ export type Role = 'tourist' | 'guide' | 'admin'
 export type Status = 'planned' | 'active' | 'completed' | 'archived'
 export type Category = 'islamic' | 'christian' | 'history' | 'architecture' | 'culture' | 'markets' | 'food' | 'photo' | 'hidden' | 'hotel'
 
-export interface Place {
+export interface SourceLink { url:string; title?:string; note?:string }
+export interface DiscoveredPlace {
   id: string; name: Local; intro: Local; significance: Local; neighborhood: Local
-  categories: Category[]; point: Point; photo: string; minutes: number; cost: number | null
+  categories: Category[]; point: Point | null; photo: string; minutes: number | null; cost: number | null
   access: 'step-free' | 'uneven' | 'unknown'; family: boolean; rest: boolean
   hours?: Local; source?: string; video?: string
+  backendId?:string; slug?:string; mapVisible?:boolean; priceNote?:string; kind?:string; accessibilityNotes?:Local
+  dataMode?:'demo'|'verified'; sources?:SourceLink[]; website?:string; booking?:string
+}
+export interface Place extends DiscoveredPlace { point:Point; minutes:number }
+export type CatalogKind = 'hotels' | 'restaurants' | 'local-shops' | 'fair-prices'
+export interface PriceRange { min:number | null; max:number | null; currency:string; unit?:string }
+export interface TourismRecord {
+  id:string; name:Local; description:Local; category:string; place?:Local; point:Point | null
+  image?:string; hours?:Local; price?:PriceRange; sources:SourceLink[]; lastVerified:string; confidence:string; verified?:boolean
+  website?:string; phone:string; cuisine:string; stars:number | null; details:string[]; keywords:string[]
 }
 
 export interface Preferences {
@@ -36,16 +47,20 @@ export interface TripInput {
   interests: Category[]; custom: boolean; themes: Category[]
 }
 export interface Trip {
-  id: string; input: TripInput; days: Journey[]; hotel: Place; dining: Place[]
-  costs: { stay: number; dining: number; attractions: number }
+  id: string; input: TripInput; days: Journey[]; hotel: DiscoveredPlace | null; dining: DiscoveredPlace[]
+  costs: { stay: number | null; dining: number | null; attractions: number }
 }
 export type ChangeKind = 'shorter' | 'lessWalking' | 'extraTime' | 'lowerBudget' | 'moreFood' | 'anotherStop' | 'destination'
 export interface Change { kind: ChangeKind; value?: number; placeId?: string }
 export interface Revision { plan: Plan; preferences: Preferences; added: Place[]; removed: Place[] }
 export interface Profile { id: string; name: string; email: string; language: Lang; role: Role }
 export interface Post { id: string; author: string; owner: string; caption: string; image: string; date: string; placeId?: string; journeyId?: string }
-export interface Community { id: string; name: Local; description: Local }
-export interface EventItem { id: string; title: Local; description: Local; category: string; date: string; time: string; placeId: string; communityId: string }
+export interface Community { id: string; name: Local; description: Local; venue?:string; point?:Point | null; photo?:string; guideId?:string }
+export interface PublicGuide { id:string; name:Local; description:Local; communityId?:string; community?:Community; verified?:boolean; photo?:string; languages:string[]; expertise:string[] }
+export interface EventItem {
+  id: string; title: Local; description: Local; category: string; date: string; time: string; placeId: string; communityId: string
+  venue?:string; address?:string; organizer?:string; photo?:string; point?:Point | null; ticket?:string
+}
 export interface Story { id: string; title: Local; description: Local; kind: 'video' | 'documentary' | 'short' | 'audio'; placeId: string; media?: string; external?: string }
 export interface TourDraft { id: string; title: string; notes: string; meeting: Point; stops: string[]; duration: number; capacity: number; status: 'draft' | 'published' | 'archived'; session?: string }
 export interface AdminRecord { id: string; title: string; notes: string; state: 'draft' | 'published' | 'archived' }

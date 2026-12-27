@@ -2,9 +2,10 @@ import { ArrowUpRight, Box, CalendarDays, Camera, Compass, Footprints, Globe2, L
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../lib/i18n'
 import { api,demo } from '../lib/api'
-import { categories, curated, photo } from '../lib/catalog'
+import { categories, curated, curatedStops, dateOffset, photo } from '../lib/catalog'
+import { liveDiscovery } from '../lib/http'
 import { useApp,useResource } from '../lib/state'
-import { DemoTag, JourneyCard, PlaceCard, SectionHeading } from '../components/ui'
+import { DemoTag, EmptyState, ErrorState, JourneyCard, LoadingState, PlaceCard, SectionHeading } from '../components/ui'
 import type { Category, Local } from '../lib/types'
 
 const tools: { title:Local; description:Local; to:string; icon:LucideIcon; color:string }[] = [
@@ -20,8 +21,10 @@ export const themeIcons: Record<Category,LucideIcon> = {
 
 export default function Home() {
   const { t,lang } = useLanguage()
-  const { active, places, setAssistant } = useApp()
+  const { active, places, walkingPlaces, setAssistant, catalogLoading, catalogError, reloadCatalog } = useApp()
   const upcoming = useResource(api.events.list)
+  const events = upcoming.value?.filter(event => event.date >= dateOffset(0)).slice(0,3) ?? []
+  const nearby = places.filter(place => ['dome','church','aqsa'].includes(place.id))
   return <>
     <section className="hero" aria-labelledby="hero-title">
       <img className="hero-image" src={photo('outlook')} alt={t('Jerusalem’s Old City from the Mount of Olives','البلدة القديمة في القدس من جبل الزيتون')} fetchPriority="high"/>
@@ -48,39 +51,51 @@ export default function Home() {
       {active && <section><SectionHeading title={['Continue your journey','تابع رحلتك']} to="/journeys" link={['My journeys','رحلاتي']}/><div className="card-grid"><JourneyCard journey={active}/></div></section>}
       <section>
         <SectionHeading title={['Curated journeys','رحلات مختارة']} description={['Thoughtfully chosen routes through the heart of Jerusalem.','مسارات مختارة بعناية في قلب القدس.']} to="/journeys" link={['All journeys','كل الرحلات']}/>
-        <div className="card-grid curated-grid">{curated.map(item => {
-          const minutes = item.stops.reduce((sum,id) => sum + (places.find(place => place.id === id)?.minutes ?? 0),0)
+        {catalogLoading ? <LoadingState/> : catalogError ? <ErrorState message={catalogError} retry={reloadCatalog}/> : <div className="card-grid curated-grid">{curated.flatMap(item => {
+          const stops = curatedStops(item,walkingPlaces,liveDiscovery)
+          if (stops.length < 2) return []
+          const minutes = stops.reduce((sum,place) => sum + place.minutes,0)
           return <article key={item.id} className="photo-card"><Link to={'/journeys/curated/' + item.id} className="card-photo">
             <img src={item.image} loading="lazy" alt=""/><span className="photo-label">{t(categories[item.theme])}</span></Link>
             <div className="card-body"><Link to={'/journeys/curated/' + item.id}><h3>{t(item.title)}</h3></Link><p>{t(item.description)}</p>
-            <div className="meta"><span><Clock3 size={15}/>{minutes || '—'} {t('min at stops','دقيقة في المحطات')}</span><span><MapPin size={15}/>{item.stops.length} {t('stops','محطات')}</span></div></div>
+            <div className="meta"><span><Clock3 size={15}/>{minutes} {t('min at stops','دقيقة في المحطات')}</span><span><MapPin size={15}/>{stops.length} {t('stops','محطات')}</span></div></div>
           </article>
-        })}</div>
+        })}</div>}
       </section>
       <section><SectionHeading title={['Nearby attractions','معالم قريبة']} to="/map" link={['Open map','افتح الخريطة']}/>
-        <div className="card-grid">{places.filter(place => ['dome','church','aqsa'].includes(place.id)).map(place => <PlaceCard key={place.id} place={place}/>)}</div></section>
+        {catalogLoading ? <LoadingState/> : catalogError ? <ErrorState message={catalogError} retry={reloadCatalog}/> : nearby.length ?
+          <div className="card-grid">{nearby.map(place => <PlaceCard key={place.id} place={place}/>)}</div> : <EmptyState title={['No featured places available','لا توجد أماكن مميزة متاحة']}/>}</section>
       <section><SectionHeading title={['Explore by theme','اكتشف حسب اهتماماتك']}/>
         <div className="theme-grid">{(Object.keys(categories) as Category[]).filter(theme => theme !== 'hotel').map(theme => {
           const Icon = themeIcons[theme]
           return <Link className="theme-card" key={theme} to={'/explore?category=' + theme}><Icon size={22}/>{t(categories[theme])}</Link>
         })}</div>
       </section>
-      <section><SectionHeading title={['Eat and stay local','طعام وإقامة محلية']} to="/explore?category=food" link={['Explore options','استكشف الخيارات']}/>
-        <div className="card-grid">{places.filter(place => place.categories.includes('food') || place.categories.includes('hotel')).map(place => <PlaceCard key={place.id} place={place}/>)}</div>
+      <section><SectionHeading title={['Palestine tourism catalog','دليل السياحة في فلسطين']}/>
+        <div className="theme-grid">
+          <Link className="theme-card" to="/catalog/hotels"><BedDouble size={21}/>{t('Hotels','الفنادق')}</Link>
+          <Link className="theme-card" to="/catalog/restaurants"><Utensils size={21}/>{t('Restaurants','المطاعم')}</Link>
+          <Link className="theme-card" to="/catalog/local-shops"><Store size={21}/>{t('Local shops','متاجر محلية')}</Link>
+          <Link className="theme-card" to="/catalog/fair-prices"><ScanLine size={21}/>{t('Reference prices','الأسعار المرجعية')}</Link>
+        </div>
       </section>
-      {!!upcoming.value?.length && <section>
+      {!liveDiscovery && <section><SectionHeading title={['Eat and stay local','طعام وإقامة محلية']} to="/explore?category=food" link={['Explore options','استكشف الخيارات']}/>
+        <div className="card-grid">{places.filter(place => place.categories.includes('food') || place.categories.includes('hotel')).map(place => <PlaceCard key={place.id} place={place}/>)}</div></section>}
+      <section>
         <SectionHeading title={['Upcoming cultural events','فعاليات ثقافية قادمة']} to="/events" link={['All events','جميع الفعاليات']}/>
-        <div className="card-grid">{upcoming.value.slice(0,3).map(event => <Link className="panel stack event-preview" key={event.id} to={'/events/' + event.id}>
+        {upcoming.loading ? <LoadingState/> : upcoming.error ? <ErrorState message={upcoming.error} retry={upcoming.retry}/> : events.length ?
+        <div className="card-grid">{events.map(event => <Link className="panel stack event-preview" key={event.id} to={'/events/' + event.id}>
           <span className="mini-label"><CalendarDays size={16}/>{new Intl.DateTimeFormat(lang === 'ar' ? 'ar-PS':'en-GB',{ dateStyle:'medium' }).format(new Date(event.date+'T12:00:00'))}</span>
           <h3>{t(event.title)}</h3><p>{t(event.description)}</p>
-        </Link>)}</div>
-      </section>}
+        </Link>)}</div> : <EmptyState title={['No upcoming events','لا توجد فعاليات قادمة']}/>}
+      </section>
+      <div className="actions"><Link className="button outline" to="/communities">{t('Local communities','المجتمعات المحلية')}</Link><Link className="button outline" to="/guides">{t('Find a guide','اعثر على مرشد')}</Link></div>
       <section className="home-editorial">
         <Link to="/events" className="editorial-card" style={{ backgroundImage:'url(' + photo('market') + ')' }}><CalendarDays/><h2>{t('Cultural events','الفعاليات الثقافية')}</h2><span>{t('See what’s on','اكتشف الفعاليات')} <ArrowUpRight size={17}/></span></Link>
         <Link to="/stories" className="editorial-card" style={{ backgroundImage:'url(' + photo('church') + ')' }}><Binoculars/><h2>{t('Jerusalem Stories','حكايات القدس')}</h2><span>{t('Explore the library','استكشف المكتبة')} <ArrowUpRight size={17}/></span></Link>
         <Link to="/tour" className="editorial-card" style={{ backgroundImage:'url(' + photo('outlook') + ')' }}><Box/><h2>{t('Virtual Old City','البلدة القديمة افتراضياً')}</h2><span>{t('Open the 3D tour','افتح الجولة ثلاثية الأبعاد')} <ArrowUpRight size={17}/></span></Link>
       </section>
-      <footer className="home-footer"><Link to="/credits">{t('Sources and photo credits','المصادر وحقوق الصور')}</Link>{demo && <DemoTag/>}</footer>
+      <footer className="home-footer"><Link to="/credits">{t('Sources and photo credits','المصادر وحقوق الصور')}</Link>{demo && !liveDiscovery && <DemoTag/>}</footer>
     </div>
   </>
 }

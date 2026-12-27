@@ -1,6 +1,8 @@
 import { communities, demoPosts, events, places, stories } from './catalog'
+import { discovery } from './discovery'
+import { liveDiscovery } from './http'
 import { makeTrip, planDay, revise } from './planner'
-import type { AdminRecord, AssistantReply, Change, Community, EventItem, HeritageResult, Journey, Lang, Place, Plan, Point, Post, Preferences, PriceResult, Profile, Revision, ScanInput, Story, TourDraft, Trip, TripInput, VoiceContext, VoiceSession } from './types'
+import type { AdminRecord, AssistantReply, Change, Community, DiscoveredPlace, EventItem, HeritageResult, Journey, Lang, Place, Plan, Point, Post, Preferences, PriceResult, Profile, Revision, ScanInput, Story, TourDraft, Trip, TripInput, VoiceContext, VoiceSession } from './types'
 
 interface Library { journeys: Journey[]; trips: Trip[] }
 interface Passport { places: string[]; journeys: string[]; walking: number }
@@ -9,35 +11,26 @@ type Session = { profile: Profile; demo: boolean } | null
 type FeedPage = { posts: Post[]; next: number | null }
 export interface Services {
   auth: { session: () => Promise<Session>; signIn: (input: Credentials) => Promise<Session>; register: (input: Credentials) => Promise<Session>; demo: (role: Profile['role']) => Promise<Session>; update: (profile: Profile) => Promise<Session>; logout: () => Promise<void> }
-  places: { list: () => Promise<Place[]>; saved: () => Promise<string[]>; save: (id: string, saved: boolean) => Promise<string[]> }
+  places: { list: () => Promise<DiscoveredPlace[]>; detail:(id:string)=>Promise<DiscoveredPlace | null>; saved: () => Promise<string[]>; save: (id: string, saved: boolean) => Promise<string[]> }
   journeys: { list: () => Promise<Library>; save: (journey: Journey) => Promise<Journey> }
-  trips: { plan: (input: TripInput) => Promise<Trip>; save: (trip: Trip) => Promise<Trip> }
+  trips: { plan: (input: TripInput, catalog?:DiscoveredPlace[]) => Promise<Trip>; save: (trip: Trip) => Promise<Trip> }
   routes: { walking: (points: Point[]) => Promise<{ geometry: Point[]; km: number; minutes: number } | null> }
-  ai: { plan: (preferences: Preferences, alternate?: boolean) => Promise<Plan>; revise: (journey: Journey, change: Change) => Promise<Revision>; answer: (text: string, context: VoiceContext) => Promise<AssistantReply> }
+  ai: { plan: (preferences: Preferences, alternate?: boolean, catalog?:Place[]) => Promise<Plan>; revise: (journey: Journey, change: Change, catalog?:Place[]) => Promise<Revision>; answer: (text: string, context: VoiceContext, selected?:DiscoveredPlace) => Promise<AssistantReply> }
   vision: { analyze: (input: ScanInput) => Promise<HeritageResult> }
   pricing: { analyze: (input: ScanInput) => Promise<PriceResult> }
   voice: { connect: (context: VoiceContext, language: Lang) => Promise<VoiceSession>; disconnect: (id: string) => Promise<void> }
   translation: { translate: (text: string, from: Lang, to: Lang) => Promise<string> }
   passport: { list: () => Promise<Passport> }
   feed: { list: (page: number, owner?: string) => Promise<FeedPage>; publish: (post: Post) => Promise<Post>; remove: (id: string) => Promise<void> }
-  events: { list: () => Promise<EventItem[]>; rsvp: (id: string, attending: boolean) => Promise<string[]>; saved: () => Promise<string[]> }
+  events: { list: () => Promise<EventItem[]>; detail:(id:string)=>Promise<EventItem | null>; rsvp: (id: string, attending: boolean) => Promise<string[]>; saved: () => Promise<string[]> }
   communities: { list: () => Promise<Community[]> }
   stories: { list: () => Promise<Story[]> }
   guides: { list: () => Promise<TourDraft[]>; save: (tour: TourDraft) => Promise<TourDraft>; remove: (id: string) => Promise<void> }
   admin: { list: (collection: string) => Promise<AdminRecord[]>; save: (collection: string, record: AdminRecord) => Promise<AdminRecord> }
 }
-const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
-export const demo = !base
+// Existing account and write workflows keep the browser demo adapter in Phase 1.
+export const demo = true
 const delay = (ms = 240) => new Promise<void>(resolve => window.setTimeout(resolve,ms))
-
-async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const form = body instanceof FormData
-  const res = await fetch(base + path, { method, credentials:'include', signal:AbortSignal.timeout(18000),
-    headers:body && !form ? { 'Content-Type':'application/json' } : undefined,
-    body:body === undefined ? undefined : form ? body : JSON.stringify(body) })
-  if (!res.ok) throw new Error(res.status === 401 ? 'Please sign in to continue.' : 'The service could not complete this request (' + res.status + ').')
-  return res.status === 204 ? undefined as T : res.json() as Promise<T>
-}
 
 function local<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem('qudspath-' + key) ?? 'null') as T ?? fallback }
@@ -76,12 +69,6 @@ function sampleSession(role: Profile['role'], name?: string, email?: string): Se
     name:name || { tourist:'Demo Traveler',guide:'Demo Guide',admin:'Demo Administrator' }[role],
     email:email ?? role + '@demo.qudspath.local', language:'en', role }, demo:true })
 }
-function scanForm(input: ScanInput) {
-  const form = new FormData()
-  if (input.file) form.set('image',input.file)
-  if (input.sample) form.set('sample',input.sample)
-  return form
-}
 
 const localApi: Services = {
   auth:{
@@ -103,6 +90,7 @@ const localApi: Services = {
   },
   places:{
     list:async () => places,
+    detail:async id => places.find(place => place.id === id) ?? null,
     saved:async () => local(userKey('saved-places'),[]),
     save:async (id,saved) => write(userKey('saved-places'),toggle(local(userKey('saved-places'),[]),id,saved)),
   },
@@ -111,19 +99,19 @@ const localApi: Services = {
     save:async journey => { const key = userKey('journeys'); write(key,upsert(local<Journey[]>(key,[]),journey)); return journey },
   },
   trips:{
-    plan:async input => { await delay(380); return makeTrip(input) },
+    plan:async (input,catalog) => { await delay(380); return makeTrip(input,catalog) },
     save:async trip => { const key = userKey('trips'); write(key,upsert(local<Trip[]>(key,[]),trip)); return trip },
   },
   routes:{ walking:async () => null },
   ai:{
-    plan:async (preferences,alternate) => { await delay(420); return planDay(preferences,{ alternate }) },
-    revise:async (journey,change) => { await delay(360); return revise(journey,change) },
-    answer:async (text,context) => {
+    plan:async (preferences,alternate,catalog) => { await delay(420); return planDay(preferences,{ alternate,catalog }) },
+    revise:async (journey,change,catalog) => { await delay(360); return revise(journey,change,catalog) },
+    answer:async (text,context,selected) => {
       await delay(300)
       if (/short|less walking|أقصر|اختصر|مشي أقل/i.test(text)) return context.journeyId
         ? { message:['Review a shorter route before applying it.','راجع المسار الأقصر قبل اعتماده.'], change:{ kind:/less walking|مشي أقل/i.test(text) ? 'lessWalking' : 'shorter' } }
         : { message:['Start a journey first to adjust its route.','ابدأ رحلة أولاً لتعديل مسارها.'] }
-      const place = places.find(item => item.id === (context.placeId || context.stopId))
+      const place = selected ?? (!liveDiscovery ? places.find(item => item.id === (context.placeId || context.stopId)) : undefined)
       if (place && /landmark|معلم|tell|أخبر/.test(text.toLowerCase())) return { message:place.significance }
       if (/next|التالي/i.test(text) && place) return { message:place.name }
       return { message:['Try asking for a shorter route, or use the available travel tools below. This demo handles a small set of requests.', 'جرّب طلب مسار أقصر أو استخدم أدوات السفر أدناه. تدعم النسخة التجريبية مجموعة محدودة من الطلبات.'] }
@@ -170,7 +158,8 @@ const localApi: Services = {
     },
     remove:async id => { const owner = session()?.profile.id; write('posts',local<Post[]>('posts',[]).filter(post => post.id !== id || post.owner !== owner)) },
   },
-  events:{ list:async () => events, saved:async () => local(userKey('events'),[]), rsvp:async (id,attending) => write(userKey('events'),toggle(local(userKey('events'),[]),id,attending)) },
+  events:{ list:async () => events, detail:async id => events.find(event => event.id === id) ?? null,
+    saved:async () => local(userKey('events'),[]), rsvp:async (id,attending) => write(userKey('events'),toggle(local(userKey('events'),[]),id,attending)) },
   communities:{ list:async () => communities },
   stories:{ list:async () => stories },
   guides:{
@@ -191,33 +180,11 @@ const localApi: Services = {
   },
 }
 
-const remoteApi: Services = {
-  auth:{
-    session:() => request('/auth/session'), signIn:input => request('/auth/login','POST',input), register:input => request('/auth/register','POST',input),
-    demo:async () => { throw new Error('Demo accounts are only available with the demo adapter.') },
-    update:profile => request('/auth/profile','PATCH',profile), logout:() => request('/auth/logout','POST'),
-  },
-  places:{ list:() => request('/places'), saved:() => request('/places/saved'), save:(id,saved) => request('/places/saved','PUT',{ id,saved }) },
-  journeys:{ list:() => request('/journeys'), save:journey => request('/journeys/' + encodeURIComponent(journey.id),'PUT',journey) },
-  trips:{ plan:input => request('/trips/plan','POST',input), save:trip => request('/trips/' + encodeURIComponent(trip.id),'PUT',trip) },
-  routes:{ walking:points => request('/routes/walking','POST',{ points }) },
-  ai:{
-    plan:(preferences,alternate) => request('/ai/plan','POST',{ preferences,alternate }),
-    revise:(journey,change) => request('/ai/replan','POST',{ journey,change }),
-    answer:(text,context) => request('/ai/chat','POST',{ text,context }),
-  },
-  vision:{ analyze:input => request('/ai/vision','POST',scanForm(input)) },
-  pricing:{ analyze:input => request('/ai/pricing','POST',scanForm(input)) },
-  voice:{ connect:(context,language) => request('/voice/session','POST',{ context,language }), disconnect:id => request('/voice/session/' + encodeURIComponent(id),'DELETE') },
-  translation:{ translate:(text,from,to) => request('/translation','POST',{ text,from,to }) },
-  passport:{ list:() => request('/passport') },
-  feed:{
-    list:(page,owner) => request('/feed?' + new URLSearchParams({ page:String(page), ...(owner ? { owner } : {}) })),
-    publish:post => request('/feed','POST',post), remove:id => request('/feed/' + encodeURIComponent(id),'DELETE'),
-  },
-  events:{ list:() => request('/events'), saved:() => request('/events/saved'), rsvp:(id,attending) => request('/events/rsvp','PUT',{ id,attending }) },
-  communities:{ list:() => request('/communities') }, stories:{ list:() => request('/stories') },
-  guides:{ list:() => request('/guide/tours'), save:tour => request('/guide/tours/' + encodeURIComponent(tour.id),'PUT',tour), remove:id => request('/guide/tours/' + encodeURIComponent(id),'DELETE') },
-  admin:{ list:collection => request('/admin/' + encodeURIComponent(collection)), save:(collection,record) => request('/admin/' + encodeURIComponent(collection) + '/' + encodeURIComponent(record.id),'PUT',record) },
+export const api = {
+  ...localApi,
+  places:liveDiscovery ? { ...localApi.places,list:discovery.listPlaces,detail:discovery.place } : localApi.places,
+  events:liveDiscovery ? { ...localApi.events,list:discovery.listEvents,detail:discovery.event } : localApi.events,
+  communities:liveDiscovery ? { list:discovery.listCommunities } : localApi.communities,
+  publicGuides:{ list:discovery.listGuides },
+  catalog:{ list:discovery.catalog },
 }
-export const api = demo ? localApi : remoteApi

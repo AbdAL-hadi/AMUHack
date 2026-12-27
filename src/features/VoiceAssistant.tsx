@@ -117,7 +117,7 @@ export default function VoiceAssistant() {
   function send(message:string) {
     if (!message.trim() || action.busy) return
     setChat(messages => [...messages,{ kind:'user',text:message }]); setEntry('')
-    void action.run(() => api.ai.answer(message,context),reply => {
+    void action.run(() => api.ai.answer(message,context,relatedPlace ?? current),reply => {
       setChat(messages => [...messages,{ kind:'assistant',text:reply.message[language === 'ar' ? 1:0] }])
       setChange(reply.change); setProposal(reply.plan)
     })

@@ -105,6 +105,10 @@ html[lang=ar] .hero h1{letter-spacing:0}
 .photo-card{position:relative;min-width:0;border:1px solid #e3ded2;border-radius:15px;background:var(--paper);box-shadow:0 3px 12px #463a2510;overflow:hidden;transition:border-color .18s,transform .18s}
 .card-photo{position:relative;display:block;height:187px;background:#e1d4bc;overflow:hidden}
 .card-photo img{height:100%;object-position:center 48%;transition:transform .36s}
+.place-photo-placeholder{display:grid;place-items:center;height:100%;background:#e6ede1;color:var(--green)}
+.source-list a,.catalog-details a{overflow-wrap:anywhere;word-break:break-word}
+.catalog-details{border-top:1px solid var(--line);padding-top:9px}
+.catalog-details summary{cursor:pointer;min-height:40px;padding-block:7px;color:var(--green);font-weight:700}
 .photo-card:hover .card-photo img{transform:scale(1.035)}
 .photo-label{position:absolute;inset-inline-start:13px;inset-block-start:13px;max-width:calc(100% - 62px);border-radius:7px;padding:5px 9px;
   background:#fffcf1;color:#29443a;font-size:.75rem;line-height:1.25;font-weight:700;display:flex;align-items:center;gap:5px}

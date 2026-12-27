@@ -39,3 +39,10 @@ test('config rejects missing URI and invalid numeric settings without leaking va
   assert.throws(() => readConfig({ MONGODB_URI: 'mongodb://localhost/test', PORT: '65536' }), /Invalid PORT/);
   assert.throws(() => readConfig({ MONGODB_URI: 'mongodb://localhost/test', MONGODB_TIMEOUT_MS: '20000' }), /Invalid MONGODB_TIMEOUT_MS/);
 });
+
+test('MongoDB uses system DNS unless an explicit list of resolver IPs is supplied', () => {
+  const env = { MONGODB_URI: 'mongodb://localhost/test' };
+  assert.equal(readConfig(env).mongoDnsServers, undefined);
+  assert.deepEqual(readConfig({ ...env, MONGODB_DNS_SERVERS: '127.0.0.1, ::1' }).mongoDnsServers, ['127.0.0.1', '::1']);
+  assert.throws(() => readConfig({ ...env, MONGODB_DNS_SERVERS: 'invalid.example' }), /Invalid MONGODB_DNS_SERVERS/);
+});

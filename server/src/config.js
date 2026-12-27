@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { AMUHACK_DATABASE } from './services/teamCatalogService.js';
 
@@ -12,6 +13,13 @@ function positiveInteger(value, fallback, name, max = 2147483647) {
   return parsed;
 }
 
+function mongoDnsServers(value) {
+  if (!value?.trim()) return undefined;
+  const servers = value.split(',').map(server => server.trim());
+  if (servers.some(server => !isIP(server))) throw new Error('Invalid MONGODB_DNS_SERVERS: use comma-separated IP addresses');
+  return Object.freeze(servers);
+}
+
 export function readConfig(env = process.env) {
   const mongoUri = env.MONGODB_URI;
   if (!mongoUri || !/^mongodb(?:\+srv)?:\/\//.test(mongoUri)) {
@@ -21,6 +29,7 @@ export function readConfig(env = process.env) {
     host: env.HOST || '127.0.0.1',
     port: positiveInteger(env.PORT, 3001, 'PORT', 65535),
     mongoUri,
+    mongoDnsServers: mongoDnsServers(env.MONGODB_DNS_SERVERS),
     mongoDbName: AMUHACK_DATABASE,
     mongoTimeoutMs: positiveInteger(env.MONGODB_TIMEOUT_MS, 2000, 'MONGODB_TIMEOUT_MS', 10000),
     mongoRetryMs: positiveInteger(env.MONGODB_RETRY_MS, 3000, 'MONGODB_RETRY_MS', 60000),

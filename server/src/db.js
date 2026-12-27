@@ -1,7 +1,10 @@
+import { setServers } from 'node:dns';
 import mongoose from 'mongoose';
 import { createModels } from './models/index.js';
 
 export function createDatabase(config) {
+  // The MongoDB driver's SRV/TXT lookups use Node's shared resolver.
+  if (config.mongoDnsServers?.length) setServers(config.mongoDnsServers);
   const connection = mongoose.createConnection();
   const models = createModels(connection);
   let retryTimer;

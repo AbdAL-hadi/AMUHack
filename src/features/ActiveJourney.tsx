@@ -26,7 +26,7 @@ export function Replan({ journey, initial, onClose, initialRevision }: { journey
   const earlier = makePlan(before,journey.preferences,journey.plan.explanation,journey.plan.geometry[0])
   function propose(event:FormEvent) {
     event.preventDefault()
-    void action.run(() => api.ai.revise(journey,change),setResult)
+    void action.run(() => api.ai.revise(journey,change,app.walkingPlaces),setResult)
   }
   return <BottomSheet title={t('Adjust your journey','عدّل رحلتك')} onClose={onClose}>
     {action.error && <ErrorState message={action.error}/>}
@@ -49,7 +49,7 @@ export function Replan({ journey, initial, onClose, initialRevision }: { journey
         change.kind === 'lessWalking' ? t('Kilometers to remove (optional)','الكيلومترات المراد تقليلها (اختياري)') :
         change.kind === 'shorter' ? t('Minutes to remove (optional)','الدقائق المراد تقليلها (اختياري)') : t('Minutes to add (optional)','الدقائق الإضافية (اختياري)')
       }<input type="number" min="0" step={change.kind === 'lessWalking' ? '0.1':'1'} value={change.value ?? ''} onChange={event => setChange({ ...change,value:event.target.value === '' ? undefined : Number(event.target.value) })}/></label>}
-      {['anotherStop','destination'].includes(change.kind) && <label>{t('Choose a place','اختر مكاناً')}<select required value={change.placeId ?? ''} onChange={event => setChange({ ...change,placeId:event.target.value })}><option value="">{t('Select a stop','اختر محطة')}</option><PlaceOptions places={app.places.filter(place => !journey.visited.includes(place.id) && !journey.skipped.includes(place.id) && !place.categories.includes('hotel'))}/></select></label>}
+      {['anotherStop','destination'].includes(change.kind) && <label>{t('Choose a place','اختر مكاناً')}<select required value={change.placeId ?? ''} onChange={event => setChange({ ...change,placeId:event.target.value })}><option value="">{t('Select a stop','اختر محطة')}</option><PlaceOptions places={app.walkingPlaces.filter(place => !journey.visited.includes(place.id) && !journey.skipped.includes(place.id) && !place.categories.includes('hotel'))}/></select></label>}
       <button className="button primary" disabled={action.busy}>{action.busy ? t('Recalculating…','جارٍ تعديل المسار…') : t('Review revised route','راجع المسار المعدّل')}</button>
     </form>}
   </BottomSheet>

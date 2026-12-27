@@ -50,7 +50,9 @@ export default function CommunityFeed() {
     <div className="row wrap"><div className="chips">{([['feed','Feed','المشاركات'],['explore','Explore','استكشف'],['mine','My posts','منشوراتي']] as const).map(([key,en,ar]) =>
       <button className={'chip ' + (tab === key ? 'selected':'')} key={key} aria-pressed={tab === key} onClick={() => { setTab(key); setMore([]); setNextPage(undefined) }}>{t(en,ar)}</button>)}</div>
       <button className="button primary" onClick={() => { const params = new URLSearchParams(query); params.set('compose','1'); setQuery(params) }}><ImagePlus size={18}/>{t('Share a photo','شارك صورة')}</button></div>
-    {tab === 'explore' ? <div className="card-grid">{app.places.slice(0,6).map(place => <PlaceCard place={place} key={place.id}/>)}</div> :
+    {tab === 'explore' ? app.catalogLoading ? <LoadingState/> : app.catalogError ? <ErrorState message={app.catalogError} retry={app.reloadCatalog}/> :
+      app.places.length ? <div className="card-grid">{app.places.slice(0,6).map(place => <PlaceCard place={place} key={place.id}/>)}</div> :
+      <EmptyState title={['No places are available','لا توجد أماكن متاحة']}/> :
       feed.loading ? <LoadingState/> : feed.error ? <ErrorState message={feed.error} retry={refresh}/> :
       !posts.length ? <EmptyState title={['No photos here yet','لا توجد صور بعد']}>{tab === 'mine' && !profileId && <Link to="/profile">{t('Sign in to see your posts','سجّل الدخول لعرض منشوراتك')}</Link>}</EmptyState> :
       <div className="card-grid feed-grid">{posts.map(post => {

@@ -28,7 +28,7 @@ function GuideWorkspace({ name }: { name:string }) {
   const [preview,setPreview] = useState(false)
   const [remove,setRemove] = useState<TourDraft>()
   const tours = data.value ?? []
-  const stops = draft?.stops.flatMap(id => app.places.find(place => place.id === id) ?? []) ?? []
+  const stops = draft?.stops.flatMap(id => app.walkingPlaces.find(place => place.id === id) ?? []) ?? []
   function save(tour:TourDraft) {
     void action.run(() => api.guides.save(tour),() => { data.retry(); setDraft(undefined); app.notify(t('Tour saved','حُفظت الجولة')) })
   }
@@ -66,7 +66,7 @@ function GuideWorkspace({ name }: { name:string }) {
         <button className="icon-button" type="button" disabled={index === stops.length-1} aria-label={t('Move stop down','انقل المحطة للأسفل')} onClick={() => reorder(index,1)}><ArrowDown size={17}/></button>
         <button className="icon-button" type="button" aria-label={t('Remove stop','أزل المحطة')} onClick={() => setDraft({ ...draft,stops:draft.stops.filter(id => id !== place.id) })}><Trash2 size={17}/></button>
       </div></li>)}</ol>
-      <div className="actions"><label><span className="sr-only">{t('Choose a stop','اختر محطة')}</span><select value={placeId} onChange={event => setPlaceId(event.target.value)}><option value="">{t('Choose a stop','اختر محطة')}</option><PlaceOptions places={app.places.filter(place => !draft.stops.includes(place.id))}/></select></label>
+      <div className="actions"><label><span className="sr-only">{t('Choose a stop','اختر محطة')}</span><select value={placeId} onChange={event => setPlaceId(event.target.value)}><option value="">{t('Choose a stop','اختر محطة')}</option><PlaceOptions places={app.walkingPlaces.filter(place => !draft.stops.includes(place.id))}/></select></label>
         <button type="button" className="button outline" disabled={!placeId} onClick={() => { setDraft({ ...draft,stops:[...draft.stops,placeId] }); setPlaceId('') }}><Plus size={17}/>{t('Add stop','أضف محطة')}</button></div>
       <div className="actions">
         <button type="submit" className="button primary" disabled={action.busy}>{t('Save route','احفظ المسار')}</button>

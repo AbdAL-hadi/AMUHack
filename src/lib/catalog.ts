@@ -30,8 +30,12 @@ export const places: Place[] = [
 export const curated = [
   { id:'first', title:['First Steps in the Old City','الخطوات الأولى في البلدة القديمة'] as Local, description:['Walls, winding lanes and two of the city’s most storied landmarks.','الأسوار والأزقة المتعرجة ومعلمان من أشهر معالم المدينة.'] as Local, stops:['gate','via','church','market'], theme:'history' as const, image:photo('gate') },
   { id:'sacred', title:['Sacred Jerusalem','القدس المقدسة'] as Local, description:['Explore the architecture and traditions of Jerusalem’s sacred places.','اكتشف عمارة الأماكن المقدسة في القدس وتقاليدها.'] as Local, stops:['gate','dome','aqsa'], theme:'islamic' as const, image:photo('dome') },
-  { id:'market', title:['Through the Souks','بين الأسواق'] as Local, description:['Palestinian flavors, market lanes and a well-earned coffee.','نكهات فلسطينية وأزقة الأسواق واستراحة قهوة.'] as Local, stops:['gate','market','hummus','cafe'], theme:'markets' as const, image:photo('market') },
+  { id:'market', title:['Through the Souks','بين الأسواق'] as Local, description:['Palestinian flavors and the Old City’s market lanes.','نكهات فلسطينية وأزقة أسواق البلدة القديمة.'] as Local, stops:['gate','market','hummus','cafe'], liveStops:['gate','market','abu-shukri-jerusalem'], theme:'markets' as const, image:photo('market') },
 ]
+
+export function curatedStops(item:typeof curated[number], catalog:Place[], live:boolean) {
+  return (live && item.liveStops ? item.liveStops : item.stops).flatMap(id => catalog.find(place => place.id === id) ?? [])
+}
 
 export const communities: Community[] = [
   { id:'artisans', name:['Old City Artisans','حرفيو البلدة القديمة'], description:['A demonstration collective of Palestinian craft makers.','مجموعة تجريبية من الحرفيين الفلسطينيين.'] },

@@ -15,6 +15,7 @@ export default function Guide() {
   const { profile,accountLoading } = useApp()
   if (accountLoading) return <LoadingState/>
   if (profile?.role !== 'guide') return <div className="container page"><PageHeading title={['Guide dashboard','لوحة المرشد']}/><EmptyState title={['A guide profile is required','يلزم حساب مرشد']}><Link to="/profile">{t('Open profile','افتح الملف الشخصي')}</Link></EmptyState></div>
+  if (!profile.verifiedGuide) return <div className="container page"><EmptyState title={['Guide verification is required','يلزم توثيق حساب المرشد']}><Link to="/profile">{t('Open profile','افتح الملف الشخصي')}</Link></EmptyState></div>
   return <GuideWorkspace key={profile.id} name={profile.name}/>
 }
 

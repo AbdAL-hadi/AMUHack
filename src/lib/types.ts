@@ -53,7 +53,7 @@ export interface Trip {
 export type ChangeKind = 'shorter' | 'lessWalking' | 'extraTime' | 'lowerBudget' | 'moreFood' | 'anotherStop' | 'destination'
 export interface Change { kind: ChangeKind; value?: number; placeId?: string }
 export interface Revision { plan: Plan; preferences: Preferences; added: Place[]; removed: Place[] }
-export interface Profile { id: string; name: string; email: string; language: Lang; role: Role }
+export interface Profile { id: string; name: string; email: string; language: Lang; role: Role; verifiedGuide:boolean }
 export interface Post { id: string; author: string; owner: string; caption: string; image: string; date: string; placeId?: string; journeyId?: string }
 export interface Community { id: string; name: Local; description: Local; venue?:string; point?:Point | null; photo?:string; guideId?:string }
 export interface PublicGuide { id:string; name:Local; description:Local; communityId?:string; community?:Community; verified?:boolean; photo?:string; languages:string[]; expertise:string[] }

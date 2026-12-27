@@ -1,3 +1,4 @@
+import { auth, getAccount, hasRole } from './auth'
 import { communities, demoPosts, events, places, stories } from './catalog'
 import { discovery } from './discovery'
 import { liveDiscovery } from './http'
@@ -6,11 +7,9 @@ import type { AdminRecord, AssistantReply, Change, Community, DiscoveredPlace, E
 
 interface Library { journeys: Journey[]; trips: Trip[] }
 interface Passport { places: string[]; journeys: string[]; walking: number }
-interface Credentials { email: string; password: string; name?: string }
-type Session = { profile: Profile; demo: boolean } | null
 type FeedPage = { posts: Post[]; next: number | null }
 export interface Services {
-  auth: { session: () => Promise<Session>; signIn: (input: Credentials) => Promise<Session>; register: (input: Credentials) => Promise<Session>; demo: (role: Profile['role']) => Promise<Session>; update: (profile: Profile) => Promise<Session>; logout: () => Promise<void> }
+  auth: typeof auth
   places: { list: () => Promise<DiscoveredPlace[]>; detail:(id:string)=>Promise<DiscoveredPlace | null>; saved: () => Promise<string[]>; save: (id: string, saved: boolean) => Promise<string[]> }
   journeys: { list: () => Promise<Library>; save: (journey: Journey) => Promise<Journey> }
   trips: { plan: (input: TripInput, catalog?:DiscoveredPlace[]) => Promise<Trip>; save: (trip: Trip) => Promise<Trip> }
@@ -28,7 +27,7 @@ export interface Services {
   guides: { list: () => Promise<TourDraft[]>; save: (tour: TourDraft) => Promise<TourDraft>; remove: (id: string) => Promise<void> }
   admin: { list: (collection: string) => Promise<AdminRecord[]>; save: (collection: string, record: AdminRecord) => Promise<AdminRecord> }
 }
-// Existing account and write workflows keep the browser demo adapter in Phase 1.
+// Remaining planner, dashboard and media simulations are independent of authentication.
 export const demo = true
 const delay = (ms = 240) => new Promise<void>(resolve => window.setTimeout(resolve,ms))
 
@@ -46,11 +45,10 @@ function upsert<T extends {id:string}>(items: T[], item: T): T[] {
 function toggle(items: string[], id: string, enabled: boolean) {
   return enabled ? Array.from(new Set([...items,id])) : items.filter(item => item !== id)
 }
-const session = () => local<Session>('session',null)
-const userKey = (key: string) => (session()?.profile.id ?? 'guest') + '-' + key
+const userKey = (key: string) => (getAccount().profile?.id ?? 'guest') + '-' + key
 const heritageLimitation = ['This is a labeled sample. Uploaded photographs need the connected recognition service.', 'هذه عينة توضيحية. تحليل الصور المرفوعة يتطلب توصيل خدمة التعرّف.'] as const
 const priceLimitation = ['This sample range illustrates how comparisons work. It cannot establish a current market price.', 'هذا النطاق التجريبي يوضح طريقة المقارنة ولا يحدد سعر السوق الحالي.'] as const
-const requireRole = (role: Profile['role']) => { if (session()?.profile.role !== role) throw new Error('Switch to the matching demo role to continue.') }
+const requireRole = (role: Profile['role']) => { if (!hasRole(getAccount().profile,role)) throw new Error('Access denied.') }
 
 export const phrases: { group:string; en:string; ar:string }[] = [
   { group:'directions', en:'How do I get to Damascus Gate?', ar:'كيف أصل إلى باب العامود؟' },
@@ -64,30 +62,8 @@ export const phrases: { group:string; en:string; ar:string }[] = [
 ]
 export const phraseGroups = { directions:['Directions','الاتجاهات'], shopping:['Shopping','التسوق'], dining:['Dining','المطاعم'], help:['Help','المساعدة'] } as const
 
-function sampleSession(role: Profile['role'], name?: string, email?: string): Session {
-  return write('session',{ profile:{ id:email ? 'tourist-' + email.toLowerCase() : 'demo-' + role,
-    name:name || { tourist:'Demo Traveler',guide:'Demo Guide',admin:'Demo Administrator' }[role],
-    email:email ?? role + '@demo.qudspath.local', language:'en', role }, demo:true })
-}
-
 const localApi: Services = {
-  auth:{
-    session:async () => session(),
-    signIn:async input => { const account = local<Profile | null>('account-' + input.email.toLowerCase(),null); if (!account) throw new Error('Create a local demo profile first or use a demo role.'); return write('session',{ profile:account, demo:true }) },
-    register:async input => {
-      if (local('account-' + input.email.toLowerCase(),null)) throw new Error('A local profile already uses this email.')
-      const result = sampleSession('tourist',input.name,input.email)
-      if (result) write('account-' + input.email.toLowerCase(),result.profile)
-      return result
-    },
-    demo:async role => sampleSession(role),
-    update:async profile => {
-      if (session()?.profile.id !== profile.id) throw new Error('The profile is unavailable.')
-      if (profile.id.startsWith('tourist-')) write('account-' + profile.email.toLowerCase(),profile)
-      return write('session',{ profile,demo:true })
-    },
-    logout:async () => { write('session',null) },
-  },
+  auth,
   places:{
     list:async () => places,
     detail:async id => places.find(place => place.id === id) ?? null,
@@ -150,13 +126,13 @@ const localApi: Services = {
       return { posts:posts.slice(page*2,(page+1)*2), next:(page+1)*2 < posts.length ? page+1 : null }
     },
     publish:async post => {
-      const profile = session()?.profile
+      const profile = getAccount().profile
       if (!profile) throw new Error('Sign in to publish a photo.')
       const authenticated = { ...post, owner:profile.id, author:profile.name }
       write('posts',upsert(local<Post[]>('posts',[]),authenticated))
       return authenticated
     },
-    remove:async id => { const owner = session()?.profile.id; write('posts',local<Post[]>('posts',[]).filter(post => post.id !== id || post.owner !== owner)) },
+    remove:async id => { const owner = getAccount().profile?.id; write('posts',local<Post[]>('posts',[]).filter(post => post.id !== id || post.owner !== owner)) },
   },
   events:{ list:async () => events, detail:async id => events.find(event => event.id === id) ?? null,
     saved:async () => local(userKey('events'),[]), rsvp:async (id,attending) => write(userKey('events'),toggle(local(userKey('events'),[]),id,attending)) },

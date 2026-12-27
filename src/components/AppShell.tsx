@@ -16,7 +16,7 @@ export function BottomNavigation() {
   const { profile } = useApp()
   return <nav className="bottom-nav" aria-label={t('Main navigation','التنقل الرئيسي')}><div className="bottom-inner">
     <NavLink to="/" end><House size={21}/><span>{t('Home','الرئيسية')}</span></NavLink>
-    {profile?.role === 'guide' ? <NavLink to="/guide"><Route size={21}/><span>{t('Guide','الدليل')}</span></NavLink>
+    {profile?.verifiedGuide ? <NavLink to="/guide"><Route size={21}/><span>{t('Guide','الدليل')}</span></NavLink>
       : <NavLink to="/journeys"><Route size={21}/><span>{t('Journey','الرحلة')}</span></NavLink>}
     <NavLink to="/feed"><Images size={21}/><span>{t('Feed','المجتمع')}</span></NavLink>
     <NavLink to="/map"><Map size={21}/><span>{t('Map','الخريطة')}</span></NavLink>

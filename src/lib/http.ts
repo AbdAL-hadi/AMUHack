@@ -11,18 +11,26 @@ export class ApiError extends Error {
   }
 }
 
-export async function getJson<T>(path: string): Promise<T> {
+export async function requestJson<T>(path: string, method: 'GET' | 'POST' | 'PATCH' = 'GET', body?: object): Promise<T> {
   let response: Response
   try {
     response = await fetch(apiBase + path, {
-      headers:{ Accept:'application/json' },
+      method,
+      headers:{ Accept:'application/json', ...(body && { 'Content-Type':'application/json' }) },
+      body:body && JSON.stringify(body),
+      cache:'no-store',
       credentials:'include',
       signal:AbortSignal.timeout(12000),
     })
   } catch { throw new ApiError(0) }
   if (!response.ok) throw new ApiError(response.status)
+  if (response.status === 204) return undefined as T
   try { return await response.json() as T }
   catch { throw new ApiError(0) }
+}
+
+export function getJson<T>(path:string) {
+  return requestJson<T>(path)
 }
 
 interface Page<T> {

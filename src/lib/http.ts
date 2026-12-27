@@ -1,6 +1,6 @@
 const configuredBase = (import.meta.env.VITE_API_URL ?? '/api').trim().replace(/\/+$/, '')
 export const liveDiscovery = configuredBase !== ''
-const apiBase = configuredBase.endsWith('/api') ? configuredBase : configuredBase + '/api'
+export const apiBase = configuredBase.endsWith('/api') ? configuredBase : configuredBase + '/api'
 
 export class ApiError extends Error {
   constructor(public status: number) {

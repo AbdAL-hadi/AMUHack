@@ -74,4 +74,3 @@ export type PriceResult =
   | { status: 'uncertain' | 'unsupported'; limitation: Local }
 export interface VoiceContext { location?: Point; journeyId?: string; stopId?: string; placeId?: string }
 export interface AssistantReply { message: Local; change?: Change; plan?: Plan }
-export interface VoiceSession { id: string; signalingUrl: string }

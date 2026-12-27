@@ -5,7 +5,7 @@ export default defineConfig(({ mode }) => {
   return {
     server: {
       proxy: {
-        '/api': env.QUDSPATH_API_PROXY_TARGET || 'http://127.0.0.1:3001',
+        '/api': { target:env.QUDSPATH_API_PROXY_TARGET || 'http://127.0.0.1:3001', ws:true },
       },
     },
   }

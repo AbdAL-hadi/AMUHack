@@ -54,7 +54,7 @@ const State = createContext<AppState | null>(null)
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const { profile, loading:accountLoading, error:accountError } = useSyncExternalStore(subscribeAccount,getAccount)
-  const [assistant,setAssistant] = useState<VoiceContext | null>(null)
+  const [assistant,setAssistant] = useState<VoiceContext | null>(() => new URLSearchParams(window.location.search).get('guide')==='1'?{}:null)
   const [location,setLocation] = useState<Point>()
   const [toast,notify] = useState('')
   const catalog = useResource(api.places.list)

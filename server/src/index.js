@@ -18,6 +18,7 @@ import { createCloudinaryStorage } from './services/mediaStorage.js';
 import { createFeedRepository } from './repositories/feedRepository.js';
 import { createEventRepository } from './repositories/eventRepository.js';
 import { createCommunityRepository } from './repositories/communityRepository.js';
+import { createTeamCatalogRepository } from './services/teamCatalogService.js';
 
 let config;
 try { config = readConfig(); } catch (error) {
@@ -47,6 +48,7 @@ const app = createApp({
   productVisionService: createProductVisionService(config),
   fairPriceService: createFairPriceService(),
   adminApiToken: config.adminApiToken,
+  catalogRepository: createTeamCatalogRepository(() => database.connection.db),
 });
 let closing = false;
 let serverStarted = false;

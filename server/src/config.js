@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
+import { AMUHACK_DATABASE } from './services/teamCatalogService.js';
 
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true });
 
@@ -20,6 +21,7 @@ export function readConfig(env = process.env) {
     host: env.HOST || '127.0.0.1',
     port: positiveInteger(env.PORT, 3001, 'PORT', 65535),
     mongoUri,
+    mongoDbName: AMUHACK_DATABASE,
     mongoTimeoutMs: positiveInteger(env.MONGODB_TIMEOUT_MS, 2000, 'MONGODB_TIMEOUT_MS', 10000),
     mongoRetryMs: positiveInteger(env.MONGODB_RETRY_MS, 3000, 'MONGODB_RETRY_MS', 60000),
     adminApiToken: env.ADMIN_API_TOKEN || '',

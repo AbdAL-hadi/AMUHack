@@ -10,7 +10,10 @@
     "db:seed:demo": "node src/scripts/seedGuidedDemo.js",
     "admin:create": "node src/scripts/createAdmin.js",
     "test": "node --test test/*.test.js",
-    "test:integration": "node --test --test-concurrency=1 integration/*.test.js"
+    "test:integration": "node --test --test-concurrency=1 integration/*.test.js",
+    "db:check": "node src/scripts/checkDatabase.js",
+    "db:seed:catalog": "node src/scripts/seedTeamCatalog.js",
+    "db:setup": "npm run db:check && npm run db:seed && npm run db:seed:catalog && npm run db:check"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

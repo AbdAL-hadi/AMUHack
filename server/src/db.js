@@ -12,6 +12,7 @@ export function createDatabase(config) {
   async function connect() {
     try {
       await connection.openUri(config.mongoUri, {
+        ...(config.mongoDbName ? { dbName: config.mongoDbName } : {}),
         serverSelectionTimeoutMS: config.mongoTimeoutMs,
         connectTimeoutMS: config.mongoTimeoutMs,
         socketTimeoutMS: config.mongoTimeoutMs,

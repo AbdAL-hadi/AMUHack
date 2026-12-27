@@ -1,0 +1,474 @@
+[
+  {
+    "id": "shop_001",
+    "name": {
+      "ar": "مطحنة بريك",
+      "en": "Braik Mill"
+    },
+    "description": {
+      "ar": "مطحنة وتجارة توابل في مبنى مصبنة تاريخية؛ الصابون لم يعد يُنتج فيه.",
+      "en": "Spice mill and shop in a former soap factory; it no longer produces soap."
+    },
+    "category": "spice_shop",
+    "address": "Al-Sabanat Street, Al-Yasmina, Nablus, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "spices",
+      "herbs"
+    ],
+    "openingHours": null,
+    "phone": "+97092336488",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.travelpalestine.ps/en/Site/107"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_002",
+    "name": {
+      "ar": "مصبنة طوقان",
+      "en": "Touqan Soap Factory"
+    },
+    "description": {
+      "ar": "مصنع صابون نابلسي تاريخي. تحقق من إمكانية الزيارة والبيع المباشر قبل الذهاب.",
+      "en": "Historic Nablus soap factory; confirm visitor access and direct sales before going."
+    },
+    "category": "soap_factory",
+    "address": "Al-Tuta Square, Qaryun Quarter, Old City, Nablus, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "olive oil soap"
+    ],
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://islamicart.museumwnf.org/database_item.php?id=monument%3BISL%3Bpa%3BMon01%3B16%3Ben",
+      "https://www.lonelyplanet.com/points-of-interest/touqan-soap-factory/1579228"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_003",
+    "name": {
+      "ar": "مصبنة الجمل",
+      "en": "Al-Jamal Soaps"
+    },
+    "description": {
+      "ar": "منتج صابون نابلسي مصنوع من زيت الزيتون؛ الزيارة غير مؤكدة.",
+      "en": "Nablus olive oil soap producer; on-site visitor access unconfirmed."
+    },
+    "category": "soap_factory",
+    "address": "Nablus, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "olive oil soap"
+    ],
+    "openingHours": null,
+    "phone": null,
+    "website": "https://www.aljamalsoaps.com/",
+    "imageUrl": null,
+    "sources": [
+      "https://www.aljamalsoaps.com/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_004",
+    "name": {
+      "ar": "الأرض للمنتجات الزراعية",
+      "en": "Al Ard Palestinian Agri-Products"
+    },
+    "description": {
+      "ar": "منتج ومتجر إلكتروني للغذاء الفلسطيني؛ المقر الصناعي ليس بالضرورة محل بيع مباشر.",
+      "en": "Palestinian food producer and online shop; its industrial headquarters is not confirmed as a walk-in retail store."
+    },
+    "category": "food_producer",
+    "address": "Western Industrial Zone, Beit Iba, Nablus Governorate, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "olive oil",
+      "zaatar",
+      "olives",
+      "dates",
+      "olive oil soap"
+    ],
+    "openingHours": null,
+    "phone": "+97092348035",
+    "website": "https://alardproducts.ps/en/collections/all",
+    "imageUrl": null,
+    "sources": [
+      "https://alardgroup.ps/en/contact-us/",
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_005",
+    "name": {
+      "ar": "حنون للمطرزات",
+      "en": "Hanoon Embroidery"
+    },
+    "description": {
+      "ar": "متجر ملابس ومطرزات فلسطينية مطرزة آلياً.",
+      "en": "Clothing shop offering machine-embroidered Palestinian garments."
+    },
+    "category": "embroidery_shop",
+    "address": "Ramallah and Al-Bireh, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "embroidered dresses",
+      "traditional clothing"
+    ],
+    "openingHours": null,
+    "phone": "+970593014486",
+    "website": "https://hanoonembroidery.com/ar",
+    "imageUrl": null,
+    "sources": [
+      "https://hanoonembroidery.com/ar/policies/contact-information",
+      "https://hanoonembroidery.com/ar"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_006",
+    "name": {
+      "ar": "الجمعية الفلسطينية للتبادل الثقافي",
+      "en": "PACE Gift Shop"
+    },
+    "description": {
+      "ar": "متجر هدايا لجمعية ثقافية يعرض تطريزاً ومنتجات من التعاونيات المحلية.",
+      "en": "Cultural association gift shop offering embroidery and local cooperative crafts."
+    },
+    "category": "handicraft_shop",
+    "address": "Opposite Al-Ain Mosque, Al-Bireh, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "embroidery",
+      "traditional gifts"
+    ],
+    "openingHours": null,
+    "phone": "+97022407611",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://mahmiyat.ps/en/ecotourism/2932.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_007",
+    "name": {
+      "ar": "جمعية الأرض المقدسة للحرف اليدوية",
+      "en": "Holy Land Handicraft Cooperative Society"
+    },
+    "description": {
+      "ar": "تعاونية حرفيين في بيت ساحور لديها متجر هدايا للسياح.",
+      "en": "Beit Sahour craft cooperative with a local fair-trade souvenir shop."
+    },
+    "category": "fair_trade_shop",
+    "address": "Shepherd’s Field, Beit Sahour, Bethlehem Governorate, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "olive wood carvings",
+      "mother of pearl",
+      "ceramics",
+      "glassware",
+      "embroidery",
+      "olive soap"
+    ],
+    "openingHours": null,
+    "phone": "+97022773087",
+    "website": "https://holyland-handicraft.org/new/en/about-hlhcs/background",
+    "imageUrl": null,
+    "sources": [
+      "https://holyland-handicraft.org/new/en/about-hlhcs/background",
+      "https://www.hlhcs.org/new/en/contacts"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_008",
+    "name": {
+      "ar": "متجر جوني للهدايا",
+      "en": "Johnny’s Souvenir Shop"
+    },
+    "description": {
+      "ar": "متجر هدايا محلية من خشب الزيتون والصدف والمجوهرات.",
+      "en": "Souvenir shop selling locally crafted olive wood, mother-of-pearl and jewelry."
+    },
+    "category": "souvenir_shop",
+    "address": "Manger Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "olive wood carvings",
+      "nativity scenes",
+      "jewelry",
+      "rosaries"
+    ],
+    "openingHours": null,
+    "phone": "+972598933377",
+    "website": "https://johnnysouvenir.com/",
+    "imageUrl": null,
+    "sources": [
+      "https://johnnysouvenir.com/about-us/",
+      "https://johnnysouvenir.com/contact-us/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_009",
+    "name": {
+      "ar": "أنستاس للهدايا التذكارية",
+      "en": "Anastas Souvenirs"
+    },
+    "description": {
+      "ar": "متجر تذكارات بمنتجات خشب الزيتون وتحف دينية.",
+      "en": "Souvenir shop offering olive wood and religious crafts."
+    },
+    "category": "souvenir_shop",
+    "address": "Jerusalem–Hebron Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "olive wood crosses",
+      "nativity scenes",
+      "rosaries"
+    ],
+    "openingHours": "Mon–Sat 08:00–19:30",
+    "phone": "+970599808979",
+    "website": "https://anastas-souvenirs.com/elements/pages/contact/",
+    "imageUrl": null,
+    "sources": [
+      "https://anastas-souvenirs.com/elements/pages/contact/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_010",
+    "name": {
+      "ar": "جمعية الاتحاد النسائي العربي",
+      "en": "Bethlehem Arab Women’s Union"
+    },
+    "description": {
+      "ar": "مركز تطريز وتراث يدعم الحرف المحلية. تحقق من توفر المنتجات وساعات الزيارة.",
+      "en": "Embroidery and heritage center supporting local crafts; confirm product availability and visiting hours."
+    },
+    "category": "craft_center",
+    "address": "Star Street, west of Manger Square, Bethlehem, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "hand embroidery",
+      "traditional crafts"
+    ],
+    "openingHours": null,
+    "phone": "+97022742589",
+    "website": "https://bethawu.org/",
+    "imageUrl": null,
+    "sources": [
+      "https://bethawu.org/",
+      "https://bethawu.org/culture-and-arts"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_011",
+    "name": {
+      "ar": "مصنع الحرباوي",
+      "en": "Hirbawi Keffiyeh Weavery"
+    },
+    "description": {
+      "ar": "مصنع للكوفية في الخليل؛ التوفر والبيع المباشر يخضعان للمخزون.",
+      "en": "Keffiyeh weaving factory in Hebron; direct sales and availability depend on stock."
+    },
+    "category": "textile_factory",
+    "address": "Habayel El-Riyah, Hebron, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "keffiyeh"
+    ],
+    "openingHours": null,
+    "phone": null,
+    "website": "https://www.hirbawi.ps/contact-us/",
+    "imageUrl": null,
+    "sources": [
+      "https://www.hirbawi.ps/contact-us/",
+      "https://www.hirbawi.ps/where-to-buy/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_012",
+    "name": {
+      "ar": "مصنع زجاج وخزف الخليل",
+      "en": "Hebron Glass & Ceramics"
+    },
+    "description": {
+      "ar": "مشغل زجاج وخزف مع معرض منتجات حرفية؛ يفضل الاتصال قبل الزيارة.",
+      "en": "Glass and ceramics workshop with a craft showroom; confirm before visiting."
+    },
+    "category": "craft_workshop",
+    "address": "Ras Al-Jora Street, Hebron, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "glassware",
+      "pottery",
+      "ceramic plates",
+      "souvenirs"
+    ],
+    "openingHours": "Daily 09:00–19:00",
+    "phone": "+97022228502",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://ps.boell.org/sites/default/files/2021-06/HBS_English_Guidebook_with%20cover.pdf#page=129",
+      "https://palestinian-territory.worldplaces.me/review/243854733-hebron-glass-and-ceramic-factory.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_013",
+    "name": {
+      "ar": "فلسطين في صندوق",
+      "en": "Palestine in a Box"
+    },
+    "description": {
+      "ar": "متجر في الخليل ومنصة إلكترونية تعرض حرفاً فلسطينية. تحقق من عنوان المعرض قبل الزيارة.",
+      "en": "Hebron-based shop and online marketplace for Palestinian artisan products; confirm the showroom address before visiting."
+    },
+    "category": "handicraft_shop",
+    "address": "Hebron, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "ceramic crafts",
+      "embroidered bags",
+      "olive wood souvenirs",
+      "olive oil soap"
+    ],
+    "openingHours": null,
+    "phone": "+970569728218",
+    "website": "https://palestineinabox.com/en/",
+    "imageUrl": null,
+    "sources": [
+      "https://palestineinabox.com/en/contact-us/?v=840b53eac1eb",
+      "https://palestineinabox.com/en/about-us/?v=840b53eac1eb"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_014",
+    "name": {
+      "ar": "مركز تيمبتيشن السياحي",
+      "en": "Temptation Tourist Center"
+    },
+    "description": {
+      "ar": "مركز سياحي يضم متاجر تذكارات قرب تل السلطان.",
+      "en": "Tourist complex with souvenir shops near Tell es-Sultan."
+    },
+    "category": "souvenir_market",
+    "address": "Ein Al-Sultan Street, Jericho, Palestine",
+    "location": {
+      "latitude": 31.8691,
+      "longitude": 35.44389
+    },
+    "products": [
+      "souvenirs",
+      "Dead Sea cosmetics"
+    ],
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.petitfute.co.uk/v37610-jericho/c1168-shopping-mode-cadeaux/c511-centre-commercial-galerie-marchande/566819-mount-of-temptation-tourist-center.html",
+      "https://www.nomadicniko.com/palestine/jericho/",
+      "https://palestinian-territory.worldplaces.me/view-place/57292656-temptation-tourist-center-and-restaurant.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "shop_015",
+    "name": {
+      "ar": "تمور فلسطين",
+      "en": "Palestine Dates"
+    },
+    "description": {
+      "ar": "منتج ومعبئ للتمور في أريحا؛ لا تتوفر معلومات مؤكدة عن متجر للزوار.",
+      "en": "Jericho date grower and packer; a walk-in visitor shop is not verified."
+    },
+    "category": "food_producer",
+    "address": "Jericho, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "products": [
+      "Medjool dates"
+    ],
+    "openingHours": null,
+    "phone": null,
+    "website": "https://palestinedates.com/",
+    "imageUrl": null,
+    "sources": [
+      "https://palestinedates.com/",
+      "https://palestinedates.com/what-we-do/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  }
+]

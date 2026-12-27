@@ -57,7 +57,9 @@ export function createVisionRouter({ productVisionService = null, fairPriceServi
         pricing: result.pricing,
         matchedProduct: result.matchedProduct,
         ...(result.message ? { message: result.message } : {}),
-        disclaimer: DISCLAIMER,
+        disclaimer: result.pricing?.matchType === 'published_reference'
+          ? 'This is a published listing price, not a survey of local market prices. Product, seller, and date may affect comparisons.'
+          : DISCLAIMER,
       });
     } catch (requestError) {
       if (requestError?.name === 'FairPriceDataError') {
@@ -71,3 +73,4 @@ export function createVisionRouter({ productVisionService = null, fairPriceServi
 
   return router;
 }
+

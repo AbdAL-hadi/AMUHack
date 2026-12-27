@@ -38,7 +38,17 @@ export function createTripsRouter({ isDatabaseReady, tripRepository, journeyRepo
       return null;
     }
     try {
-      const planningData = await journeyRepository.getPlanningData();
+      let planningData = await journeyRepository.getPlanningData();
+      if (req.body?.allowedPlaceSlugs !== undefined) {
+        const slugs = req.body.allowedPlaceSlugs;
+        if (!Array.isArray(slugs) || !slugs.length || slugs.length > 500 ||
+            slugs.some(slug => typeof slug !== 'string' || !slug.trim() || slug.length > 200)) {
+          error(res, 400, 'INVALID_TRIP_PLACES', 'Choose available catalog places');
+          return null;
+        }
+        const allowed = new Set(slugs);
+        planningData = { ...planningData, places: planningData.places.filter(place => allowed.has(place.slug)) };
+      }
       return await planTrip({ ...req.body, ...owner }, planningData, { routeService, aiRecommendationService });
     } catch (caught) {
       if (caught instanceof TripValidationError) {
@@ -83,3 +93,4 @@ export function createTripsRouter({ isDatabaseReady, tripRepository, journeyRepo
 
   return router;
 }
+

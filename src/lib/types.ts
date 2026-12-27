@@ -33,7 +33,7 @@ export interface Preferences {
 
 export interface Plan {
   stops: Place[]; minutes: number; km: number; cost: number; unknownCosts: number
-  explanation: Local; geometry: Point[]; routeKind: 'illustrative' | 'walking'
+  explanation: Local; geometry: Point[]; routeKind: 'illustrative' | 'walking'; recommendationSource?:'ai'|'rules'; warnings?:string[]
 }
 
 export interface Journey {
@@ -48,6 +48,7 @@ export interface TripInput {
 }
 export interface Trip {
   id: string; input: TripInput; days: Journey[]; hotel: DiscoveredPlace | null; dining: DiscoveredPlace[]
+  plannerSource?:'ai'|'rules'; warnings?:string[]
   costs: { stay: number | null; dining: number | null; attractions: number }
 }
 export type ChangeKind = 'shorter' | 'lessWalking' | 'extraTime' | 'lowerBudget' | 'moreFood' | 'anotherStop' | 'destination'
@@ -66,11 +67,10 @@ export interface TourDraft { id: string; title: string; notes: string; meeting: 
 export interface AdminRecord { id: string; title: string; notes: string; state: 'draft' | 'published' | 'archived' }
 export type ScanSample = 'landmark' | 'product' | 'uncertain' | 'unsupported'
 export type ScanInput = { file: File; sample?: never } | { sample: ScanSample; file?: never }
-export type HeritageResult =
-  | { status: 'identified'; placeId: string; confidence?: number; visibleText?: string; related: string[]; limitation: Local }
-  | { status: 'uncertain' | 'unsupported'; limitation: Local }
+export interface HeritageResult { status:'identified'|'uncertain'|'unsupported'; placeId?:string; related?:string[]; limitation:Local; confidence?:number; visibleText?:string; subject?:Local; category?:string; explanation?:Local; significance?:Local; retakeHint?:Local }
 export type PriceResult =
-  | { status: 'estimated'; product: Local; brand?: string; category: Local; size?: Local; confidence?: number; range: [number, number]; match: Local; source: Local; date: string; limitation: Local; phrases: Local[] }
+  | { status: 'estimated'; product: Local; brand?: string; category: Local; size?: Local; confidence?: number; range: [number, number]; match: Local; source: Local; date: string; sourceUrl?:string; referenceConfidence?:string; limitation: Local; phrases: Local[] }
   | { status: 'uncertain' | 'unsupported'; limitation: Local }
 export interface VoiceContext { location?: Point; journeyId?: string; stopId?: string; placeId?: string }
 export interface AssistantReply { message: Local; change?: Change; plan?: Plan }
+

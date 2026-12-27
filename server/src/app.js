@@ -58,7 +58,7 @@ export function createApp({ voiceTicket, isDatabaseReady, authRepository = null,
   app.use('/api/guide-routes', createGuideRoutesRouter({ isDatabaseReady, guideRouteRepository, routeService }));
   app.use('/api/guide-sessions', createGuideSessionsRouter({ isDatabaseReady, guideSessionRepository }));
   app.use('/api/feed', createFeedRouter({ isDatabaseReady, feedRepository, mediaStorage, adminApiToken }));
-  app.use('/api/discovery', createDiscoveryRouter({ isDatabaseReady, journeyRepository, heritageVisionService }));
+  app.use('/api/discovery', createDiscoveryRouter({ isDatabaseReady, journeyRepository, placeRepository, heritageVisionService }));
   app.use('/api/vision', createVisionRouter({ productVisionService, fairPriceService }));
   app.use('/api/places', createPlacesRouter({ isDatabaseReady, placeRepository }));
   app.use('/api/routes', createRoutesRouter({ routeService }));
@@ -88,4 +88,5 @@ export function createApp({ voiceTicket, isDatabaseReady, authRepository = null,
   });
   return app;
 }
+
 

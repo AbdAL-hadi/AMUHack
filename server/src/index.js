@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createVoiceRelay } from './services/voiceRelay.js';
 import { readConfig } from './config.js';
 import { createDatabase } from './db.js';
@@ -50,7 +51,7 @@ const app = createApp({
   aiRecommendationService: createAiRecommendationService(config),
   heritageVisionService: createHeritageVisionService(config),
   productVisionService: createProductVisionService(config),
-  fairPriceService: createFairPriceService(),
+  fairPriceService: createFairPriceService({ teamRecords: JSON.parse(readFileSync(new URL('../../data/fair_prices.json', import.meta.url), 'utf8')) }),
   adminApiToken: config.adminApiToken,
   catalogRepository: createTeamCatalogRepository(() => database.connection.db),
 });
@@ -96,4 +97,5 @@ server.once('error', error => {
 });
 process.on('SIGINT', () => shutdown());
 process.on('SIGTERM', () => shutdown());
+
 

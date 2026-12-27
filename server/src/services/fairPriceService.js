@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { matchTeamPrice } from './teamPriceMatching.js';
 
 export const SIZE_TOLERANCE_PERCENT = 0.2;
 
@@ -19,6 +20,10 @@ const CATEGORY_ALIASES = new Map([
   ['gifts', 'souvenir'],
   ['traditional', 'souvenir'],
   ['traditional_product', 'souvenir'],
+  ['food', 'food'],
+  ['spices', 'spices'],
+  ['personal_care', 'personal_care'],
+  ['handicrafts', 'handicrafts'],
   ['other', 'other'],
 ]);
 const SUBCATEGORY_ALIASES = new Map([
@@ -273,7 +278,7 @@ function selectCategoryRange(recognition, ranges, tolerance) {
     || null;
 }
 
-export function createFairPriceService({ dataset = loadFairPriceDataset(), sizeTolerancePercent = SIZE_TOLERANCE_PERCENT } = {}) {
+export function createFairPriceService({ dataset = loadFairPriceDataset(), sizeTolerancePercent = SIZE_TOLERANCE_PERCENT, teamRecords = [] } = {}) {
   const prepared = prepareDataset(dataset);
   const tolerance = Number.isFinite(sizeTolerancePercent) && sizeTolerancePercent > 0 && sizeTolerancePercent < 1
     ? sizeTolerancePercent
@@ -290,6 +295,8 @@ export function createFairPriceService({ dataset = loadFairPriceDataset(), sizeT
           message: 'The product could not be identified reliably. Try a clearer photo of the package or label.',
         };
       }
+      const published = matchTeamPrice(recognition, teamRecords);
+      if (published) return published;
       const productMatch = selectProductMatch(recognition, prepared.products, tolerance);
       if (productMatch) {
         const pricing = pricingFrom(productMatch.product, productMatch.matchType, productMatch.confidence, prepared.currency);
@@ -324,3 +331,4 @@ export function createFairPriceService({ dataset = loadFairPriceDataset(), sizeT
     },
   };
 }
+

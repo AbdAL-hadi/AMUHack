@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, LocateFixed, MapPin, Sparkles } from 'lucide-react'
-import { api,demo } from '../lib/api'
+import { api } from '../lib/api'
 import { categories, curated, curatedStops } from '../lib/catalog'
 import { defaults, makePlan } from '../lib/planner'
 import { liveDiscovery } from '../lib/http'
@@ -106,12 +106,13 @@ function Wizard({ initial,existing,curatedItem }: { initial:Preferences; existin
     <Link className="back-link" to="/journeys"><ArrowLeft size={17} className="directional"/>{t('My journeys','رحلاتي')}</Link>
     <PageHeading title={result ? title : ['Create a day journey','أنشئ رحلة ليوم واحد']}
       description={result ? result.explanation : ['Build a Jerusalem itinerary around your time and interests.','خطّط ليوم في القدس وفق وقتك واهتماماتك.']}
-      action={demo && <DemoTag/>}/>
+      action={!liveDiscovery && <DemoTag/>}/>
     {app.catalogError && <ErrorState message={app.catalogError} retry={app.reloadCatalog}/>}
     {action.error && <ErrorState message={action.error} retry={!result && step === 3 ? () => void generate() : undefined}/>}
     {action.busy && !result ? <LoadingState label={t('Building your itinerary…','جارٍ إعداد مسارك…')}/> : result ? <div className="split-layout">
       <section className="panel stack">
         <PlanStats plan={result}/>
+        {result.recommendationSource && <p className="notice">{result.recommendationSource === 'ai' ? t('AI-ranked route','مسار رتّبه الذكاء الاصطناعي') : t('Rules-based route','مسار مبني على القواعد')}</p>}
         {!!result.unknownCosts && <p className="notice">{result.unknownCosts} {t('stops have unverified prices. Final costs may be higher.','محطات بأسعار غير مؤكدة، وقد ترتفع التكلفة النهائية.')}</p>}
         <h2>{t('Recommended stops','المحطات المقترحة')}</h2><StopList stops={result.stops} preferences={form}/>
         <div className="actions"><button className="button primary" disabled={action.busy} onClick={() => save(true)}>{t('Start journey','ابدأ الرحلة')}<ArrowRight size={17} className="directional"/></button>
@@ -166,3 +167,4 @@ function Wizard({ initial,existing,curatedItem }: { initial:Preferences; existin
     </>}
   </div>
 }
+

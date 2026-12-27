@@ -2,6 +2,7 @@ import { auth, getAccount, hasRole } from './auth'
 import { communities, demoPosts, events, places, stories } from './catalog'
 import { discovery } from './discovery'
 import { liveDiscovery } from './http'
+import { previewJourney, previewTrip, scanHeritage, scanPrice } from './liveAi'
 import { makeTrip, planDay, revise } from './planner'
 import type { AdminRecord, AssistantReply, Change, Community, DiscoveredPlace, EventItem, HeritageResult, Journey, Lang, Place, Plan, Point, Post, Preferences, PriceResult, Profile, Revision, ScanInput, Story, TourDraft, Trip, TripInput, VoiceContext } from './types'
 
@@ -12,10 +13,10 @@ export interface Services {
   auth: typeof auth
   places: { list: () => Promise<DiscoveredPlace[]>; detail:(id:string)=>Promise<DiscoveredPlace | null>; saved: () => Promise<string[]>; save: (id: string, saved: boolean) => Promise<string[]> }
   journeys: { list: () => Promise<Library>; save: (journey: Journey) => Promise<Journey> }
-  trips: { plan: (input: TripInput, catalog?:DiscoveredPlace[]) => Promise<Trip>; save: (trip: Trip) => Promise<Trip> }
+  trips: { plan: (input: TripInput, catalog?:DiscoveredPlace[], language?:Lang) => Promise<Trip>; save: (trip: Trip) => Promise<Trip> }
   routes: { walking: (points: Point[]) => Promise<{ geometry: Point[]; km: number; minutes: number } | null> }
   ai: { plan: (preferences: Preferences, alternate?: boolean, catalog?:Place[]) => Promise<Plan>; revise: (journey: Journey, change: Change, catalog?:Place[]) => Promise<Revision>; answer: (text: string, context: VoiceContext, selected?:DiscoveredPlace) => Promise<AssistantReply> }
-  vision: { analyze: (input: ScanInput) => Promise<HeritageResult> }
+  vision: { analyze: (input: ScanInput,context?:{language?:Lang;location?:Point;currentPlaceId?:string}) => Promise<HeritageResult> }
   pricing: { analyze: (input: ScanInput) => Promise<PriceResult> }
   translation: { translate: (text: string, from: Lang, to: Lang) => Promise<string> }
   passport: { list: () => Promise<Passport> }
@@ -156,9 +157,14 @@ const localApi: Services = {
 
 export const api = {
   ...localApi,
+  ai:{...localApi.ai,plan:liveDiscovery ? (preferences:Preferences,alternate = false,catalog:Place[] = []) => previewJourney(preferences,alternate,catalog):localApi.ai.plan},
+  trips:{...localApi.trips,plan:liveDiscovery ? (input:TripInput,catalog:DiscoveredPlace[] = [],language:Lang = 'en') => previewTrip(input,catalog,language):localApi.trips.plan},
+  vision:{analyze:(input:ScanInput,context?:{language?:Lang;location?:Point;currentPlaceId?:string}) => liveDiscovery && input.file ? scanHeritage(input.file,context):localApi.vision.analyze(input)},
+  pricing:{analyze:(input:ScanInput) => liveDiscovery && input.file ? scanPrice(input.file):localApi.pricing.analyze(input)},
   places:liveDiscovery ? { ...localApi.places,list:discovery.listPlaces,detail:discovery.place } : localApi.places,
   events:liveDiscovery ? { ...localApi.events,list:discovery.listEvents,detail:discovery.event } : localApi.events,
   communities:liveDiscovery ? { list:discovery.listCommunities } : localApi.communities,
   publicGuides:{ list:discovery.listGuides },
   catalog:{ list:discovery.catalog },
 }
+

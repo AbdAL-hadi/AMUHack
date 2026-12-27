@@ -4,9 +4,9 @@ import { normalizeRecognition } from './fairPriceService.js';
 const PRODUCT_PROMPT = [
   'You are a visual product identification component for a tourism fair-price system.',
   'Your only responsibility is to identify the visible product. Never estimate, suggest, infer, invent, or return any price.',
-  'Analyze packaging, visible logo, brand text, product name, category, subcategory, approximate size, and visible characteristics.',
+  'Analyze packaging, visible logo, brand text, precise product name (including variant), category, subcategory, approximate size, and visible characteristics.',
   'For traditional products, describe visible characteristics only. Never claim an item is handmade or authentic unless visually established with strong confidence.',
-  'Return valid JSON only with keys: recognized boolean, productName string|null, brand string|null, category beverage|snack|confectionery|coffee|souvenir|other, subcategory string, estimatedSize { value: number|string|null, unit: ml|L|g|kg|pieces|null }, genericDescription string|null, productType branded|generic|traditional, handmadeLikelihood likely|unlikely|unknown|null, confidence number 0..1, reason string|null.',
+  'Return valid JSON only with keys: recognized boolean, productName string|null, brand string|null, category beverage|snack|confectionery|coffee|souvenir|food|spices|personal_care|handicrafts|other, subcategory string, estimatedSize { value: number|string|null, unit: ml|L|g|kg|pieces|null }, genericDescription string|null, productType branded|generic|traditional, handmadeLikelihood likely|unlikely|unknown|null, confidence number 0..1, reason string|null.',
   'If you cannot reliably identify a product category, set recognized to false, confidence low, and explain why. Never return a price or a currency.',
 ].join(' ');
 
@@ -62,3 +62,4 @@ export function createProductVisionService(config = {}, { fetchImpl = globalThis
     },
   };
 }
+

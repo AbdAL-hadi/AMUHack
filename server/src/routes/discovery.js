@@ -98,7 +98,7 @@ function sendVisionError(res, err) {
   return error(res, 502, 'VISION_ANALYSIS_FAILED', 'Vision analysis failed');
 }
 
-export function createDiscoveryRouter({ isDatabaseReady, journeyRepository = {}, heritageVisionService = null, rateLimitMax = DEFAULT_RATE_MAX }) {
+export function createDiscoveryRouter({ isDatabaseReady, journeyRepository = {}, placeRepository = {}, heritageVisionService = null, rateLimitMax = DEFAULT_RATE_MAX }) {
   const router = express.Router();
   const uploadImage = createVisionImageUploadMiddleware({ fields: 7 });
 
@@ -114,9 +114,15 @@ export function createDiscoveryRouter({ isDatabaseReady, journeyRepository = {},
       const context = await loadJourneyContext(req, journeyRepository);
       if (context.error) return error(res, context.status || 400, context.error[0], context.error[1]);
       if (!heritageVisionService?.analyzeHeritageImage) return error(res, 503, 'VISION_NOT_CONFIGURED', 'Vision provider is not configured');
+      // New clients can have a locally saved itinerary rather than a server
+      // journey ID. Only use a published catalog record as contextual evidence.
+      const currentPlaceId = optionalObjectId(req.body?.currentPlaceId);
+      if (currentPlaceId === undefined) return error(res, 400, 'INVALID_PLACE_ID', 'Invalid current place id');
+      const currentPlace = !context.currentStop && currentPlaceId && placeRepository.findPublishedByIdentifier
+        ? await placeRepository.findPublishedByIdentifier(currentPlaceId) : null;
       const analysisContext = {
         journey: context.journey,
-        currentStop: context.currentStop,
+        currentStop: context.currentStop || currentPlace?.data || null,
         location: latitude == null || longitude == null ? null : { latitude, longitude },
         preferredLanguage: optionalLanguage(req.body?.preferredLanguage),
       };
@@ -135,4 +141,5 @@ export function createDiscoveryRouter({ isDatabaseReady, journeyRepository = {},
 
   return router;
 }
+
 

@@ -62,3 +62,13 @@ test('authenticated trip requests use account identity instead of submitted gues
   assert.equal(repos.captured().plan.preferences.userId, 'account-7');
   assert.equal(repos.captured().plan.preferences.sessionId, null);
 });
+
+test('trip preview restricts sightseeing to the supplied catalog and does not repeat stops',async()=>{
+  const app=createApp({isDatabaseReady:async()=>true,...repositories()});
+  const reply=await request(app).post('/api/trips/preview').send({...payload,allowedPlaceSlugs:['history-1','history-3']}).expect(200);
+  const slugs=reply.body.data.days.flatMap(day=>day.journey.orderedStops.map(stop=>stop.slug));
+  assert.ok(slugs.length>0);
+  assert.ok(slugs.every(slug=>['history-1','history-3'].includes(slug)));
+  assert.equal(new Set(slugs).size,slugs.length);
+  await request(app).post('/api/trips/preview').send({...payload,allowedPlaceSlugs:[]}).expect(400);
+});

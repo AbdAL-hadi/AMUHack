@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CalendarDays, Sparkles } from 'lucide-react'
-import { api,demo } from '../lib/api'
+import { api } from '../lib/api'
 import { liveDiscovery } from '../lib/http'
 import { categories,dateOffset } from '../lib/catalog'
 import { useLanguage } from '../lib/i18n'
@@ -15,7 +15,7 @@ const initial:TripInput = { arrival:dateOffset(0),days:3,budget:1200,hours:5,hot
 
 export default function TripPlanner() {
   const { id } = useParams()
-  const { t } = useLanguage()
+  const { t,lang } = useLanguage()
   const app = useApp()
   const existing = app.trips.find(trip => trip.id === id)
   if (id && app.loading) return <LoadingState/>
@@ -24,7 +24,7 @@ export default function TripPlanner() {
 }
 
 function TripForm({ existing }: { existing?:Trip }) {
-  const { t } = useLanguage()
+  const { t,lang } = useLanguage()
   const app = useApp()
   const navigate = useNavigate()
   const action = useAction()
@@ -35,10 +35,11 @@ function TripForm({ existing }: { existing?:Trip }) {
   const total = trip ? (trip.costs.stay ?? 0) + (trip.costs.dining ?? 0) + trip.costs.attractions : 0
   const incomplete = trip && (trip.costs.stay === null || trip.costs.dining === null || trip.days.some(day => day.plan.unknownCosts))
   return <div className="container page stack">
-    <PageHeading title={['Plan your stay','خطّط لإقامتك']} description={['Organize up to ten days of sightseeing, local food and time to rest.','نظّم ما يصل إلى عشرة أيام من الزيارات والطعام المحلي والاستراحة.']} action={demo && <DemoTag/>}/>
+    <PageHeading title={['Plan your stay','خطّط لإقامتك']} description={['Organize up to ten days of sightseeing, local food and time to rest.','نظّم ما يصل إلى عشرة أيام من الزيارات والطعام المحلي والاستراحة.']} action={!liveDiscovery && <DemoTag/>}/>
     {action.error && <ErrorState message={action.error}/>}
     {!existing && app.catalogError && <ErrorState message={app.catalogError} retry={app.reloadCatalog}/>}
     {trip ? <div className="stack">
+      {trip.plannerSource && <p className="notice">{trip.plannerSource === 'ai' ? t('AI-planned itinerary','خطة مدعومة بالذكاء الاصطناعي') : t('Rules-based itinerary','خطة مبنية على القواعد')}</p>}
       <div className="split-layout">
         <section className="panel stack"><h2>{t('Accommodation and dining','الإقامة والطعام')}</h2>
           {trip.hotel ? <><Link to={'/places/' + trip.hotel.id}><strong>{t(trip.hotel.name)}</strong></Link>
@@ -58,7 +59,7 @@ function TripForm({ existing }: { existing?:Trip }) {
         <div className="row wrap"><div><h3>{t('Day','اليوم')} {index+1} · {t(day.title)}</h3><p>{day.preferences.date} · {day.plan.stops.length} {t('stops','محطات')}</p></div>
         <button className="button outline" aria-expanded={open === index} onClick={() => setOpen(open === index ? undefined : index)}>{t('Daily map','خريطة اليوم')}</button></div>
         {open === index && <><MapView places={day.plan.stops} route={day.plan.geometry} numbered illustrative={day.plan.routeKind === 'illustrative'} height={295}/><StopList stops={day.plan.stops}/></>}
-        <button className="text-link" disabled={action.busy} onClick={() => {
+        <button className="text-link" disabled={action.busy || !day.plan.stops.length} onClick={() => {
           if (app.journeys.some(journey => journey.id === day.id)) { navigate('/journeys/' + day.id); return }
           void action.run(() => app.saveJourney(day),result => navigate('/journeys/' + result.id))
         }}>{t('Open day journey','افتح رحلة اليوم')}</button>
@@ -66,15 +67,16 @@ function TripForm({ existing }: { existing?:Trip }) {
     </div> : action.busy ? <LoadingState label={t('Planning your stay…','جارٍ التخطيط لإقامتك…')}/> :
       <form className="panel form-panel stack" onSubmit={event => {
         event.preventDefault()
-        void action.run(() => api.trips.plan(input,liveDiscovery ? app.places : undefined),result => { setTrip(existing ? { ...result,id:existing.id } : result); scrollAppToTop() })
+        void action.run(() => api.trips.plan(input,liveDiscovery ? app.places : undefined,lang),result => { setTrip(existing ? { ...result,id:existing.id } : result); scrollAppToTop() })
       }}>
         <div className="form-grid"><label>{t('Arrival date','تاريخ الوصول')}<input type="date" required value={input.arrival} onChange={event => set('arrival',event.target.value)}/></label>
           <label>{t('Number of days','عدد الأيام')}<input required type="number" min="1" max="10" value={input.days} onChange={event => set('days',Number(event.target.value))}/></label>
-          <label>{t('Total budget (NIS)','الميزانية الإجمالية (شيكل)')}<input required type="number" min="0" value={input.budget} onChange={event => set('budget',Number(event.target.value))}/></label>
+          <label>{t('Total budget (NIS)','الميزانية الإجمالية (شيكل)')}<input required type="number" min={liveDiscovery ? 1:0} value={input.budget} onChange={event => set('budget',Number(event.target.value))}/></label>
           <label>{t('Available hours per day','الساعات المتاحة يومياً')}<input required type="number" min="1" max="14" value={input.hours} onChange={event => set('hours',Number(event.target.value))}/></label>
-          <label>{t('Accommodation','الإقامة')}<select value={input.hotel} onChange={event => set('hotel',event.target.value)}><option value="local">{t('Local guesthouse','دار ضيافة محلية')}</option><option value="budget">{t('Budget stay','إقامة اقتصادية')}</option><option value="comfort">{t('Comfort hotel','فندق مريح')}</option></select></label>
-          <label>{t('Food preferences','تفضيلات الطعام')}<select value={input.food} onChange={event => set('food',event.target.value)}><option value="local">{t('Local meals','وجبات محلية')}</option><option value="light">{t('Light meals and cafés','وجبات خفيفة ومقاهٍ')}</option></select></label>
+          <label>{t('Accommodation','الإقامة')}<select disabled={liveDiscovery} value={input.hotel} onChange={event => set('hotel',event.target.value)}><option value="local">{t('Local guesthouse','دار ضيافة محلية')}</option><option value="budget">{t('Budget stay','إقامة اقتصادية')}</option><option value="comfort">{t('Comfort hotel','فندق مريح')}</option></select></label>
+          <label>{t('Food preferences','تفضيلات الطعام')}<select disabled={liveDiscovery} value={input.food} onChange={event => set('food',event.target.value)}><option value="local">{t('Local meals','وجبات محلية')}</option><option value="light">{t('Light meals and cafés','وجبات خفيفة ومقاهٍ')}</option></select></label>
         </div>
+        {liveDiscovery && <p className="notice">{t('The connected planner selects accommodation and dining using proximity and budget.','يختار المخطط المتصل الإقامة والطعام حسب القرب والميزانية.')}</p>}
         <fieldset><legend>{t('Overall interests','الاهتمامات العامة')}</legend><InterestPicker values={input.interests} onChange={values => set('interests',values)}/></fieldset>
         <label className="check"><input type="checkbox" checked={input.custom} onChange={event => set('custom',event.target.checked)}/>{t('Choose a theme for individual days','اختر موضوعاً لكل يوم')}</label>
         {input.custom && <div className="form-grid">{Array.from({ length:Math.min(10,input.days) },(_,i) => <label key={i}>{t('Day','اليوم')} {i+1}
@@ -85,3 +87,4 @@ function TripForm({ existing }: { existing?:Trip }) {
     {existing && <Link to="/journeys" className="text-link"><CalendarDays size={17}/>{t('My journeys','رحلاتي')}</Link>}
   </div>
 }
+

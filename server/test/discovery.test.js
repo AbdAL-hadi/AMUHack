@@ -124,3 +124,21 @@ test('vision normalization downranks conflicting Old City gate identifications',
 });
 
 
+
+
+test('local itinerary may provide a published stop as optional context', async () => {
+  let call;
+  const app = createApp({
+    isDatabaseReady:async()=>true, placeRepository:{async findPublishedByIdentifier(id){
+      assert.equal(id,STOP_ID);
+      return {data:{id,slug:'damascus-gate',name:{en:'Damascus Gate',ar:'باب العامود'}}};
+    }},
+    heritageVisionService:{async analyzeHeritageImage(input){call=input;return {status:'uncertain'};}},
+  });
+  await request(app).post('/api/discovery/analyze').field('currentPlaceId',STOP_ID)
+    .field('preferredLanguage','ar').attach('image',PNG,{filename:'scene.png',contentType:'image/png'}).expect(200);
+  assert.equal(call.context.currentStop.name.en,'Damascus Gate');
+  assert.equal(call.context.preferredLanguage,'ar');
+  await request(app).post('/api/discovery/analyze').field('currentPlaceId','not-an-id')
+    .attach('image',PNG,{filename:'scene.png',contentType:'image/png'}).expect(400);
+});

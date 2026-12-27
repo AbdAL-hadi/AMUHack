@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestJson<T>(path: string, method: 'GET' | 'POST' | 'PATCH' = 'GET', body?: object): Promise<T> {
+export async function requestJson<T>(path: string, method: 'GET' | 'POST' | 'PATCH' = 'GET', body?: object, timeout = 12000): Promise<T> {
   let response: Response
   try {
     response = await fetch(apiBase + path, {
@@ -20,7 +20,7 @@ export async function requestJson<T>(path: string, method: 'GET' | 'POST' | 'PAT
       body:body && JSON.stringify(body),
       cache:'no-store',
       credentials:'include',
-      signal:AbortSignal.timeout(12000),
+      signal:AbortSignal.timeout(timeout),
     })
   } catch { throw new ApiError(0) }
   if (!response.ok) throw new ApiError(response.status)
@@ -52,3 +52,4 @@ export async function readList<T>(path: string, paginated = false): Promise<T[]>
     if (!paginated || !Number.isSafeInteger(pages) || page >= pages) return records
   }
 }
+

@@ -1,3 +1,4 @@
+import { createVoiceRelay } from './services/voiceRelay.js';
 import { readConfig } from './config.js';
 import { createDatabase } from './db.js';
 import { createApp } from './app.js';
@@ -26,12 +27,15 @@ try { config = readConfig(); } catch (error) {
   process.exit(1);
 }
 const database = createDatabase(config);
+const placeRepository = createPlaceRepository(database.models);
+const voice = createVoiceRelay({ config, repository: placeRepository, Event: database.models.Event });
 const app = createApp({
+  voiceTicket: voice.ticket,
   isDatabaseReady: () => database.isReady(),
   authRepository: createAuthRepository(database.models),
   secureCookies: config.secureCookies,
   clientOrigin: config.clientOrigin,
-  placeRepository: createPlaceRepository(database.models),
+  placeRepository,
   journeyRepository: createJourneyRepository(database.models),
   tripRepository: createTripRepository(database.models),
   guideRouteRepository: createGuideRouteRepository(database.models),
@@ -53,10 +57,12 @@ const app = createApp({
 let closing = false;
 let serverStarted = false;
 const server = app.listen(config.port, config.host);
+voice.attach(server);
 
 function shutdown(exitCode = 0) {
   if (closing) return;
   closing = true;
+  voice.close();
   const deadline = setTimeout(() => process.exit(exitCode), 5000);
   deadline.unref();
 

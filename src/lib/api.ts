@@ -3,7 +3,7 @@ import { communities, demoPosts, events, places, stories } from './catalog'
 import { discovery } from './discovery'
 import { liveDiscovery } from './http'
 import { makeTrip, planDay, revise } from './planner'
-import type { AdminRecord, AssistantReply, Change, Community, DiscoveredPlace, EventItem, HeritageResult, Journey, Lang, Place, Plan, Point, Post, Preferences, PriceResult, Profile, Revision, ScanInput, Story, TourDraft, Trip, TripInput, VoiceContext, VoiceSession } from './types'
+import type { AdminRecord, AssistantReply, Change, Community, DiscoveredPlace, EventItem, HeritageResult, Journey, Lang, Place, Plan, Point, Post, Preferences, PriceResult, Profile, Revision, ScanInput, Story, TourDraft, Trip, TripInput, VoiceContext } from './types'
 
 interface Library { journeys: Journey[]; trips: Trip[] }
 interface Passport { places: string[]; journeys: string[]; walking: number }
@@ -17,7 +17,6 @@ export interface Services {
   ai: { plan: (preferences: Preferences, alternate?: boolean, catalog?:Place[]) => Promise<Plan>; revise: (journey: Journey, change: Change, catalog?:Place[]) => Promise<Revision>; answer: (text: string, context: VoiceContext, selected?:DiscoveredPlace) => Promise<AssistantReply> }
   vision: { analyze: (input: ScanInput) => Promise<HeritageResult> }
   pricing: { analyze: (input: ScanInput) => Promise<PriceResult> }
-  voice: { connect: (context: VoiceContext, language: Lang) => Promise<VoiceSession>; disconnect: (id: string) => Promise<void> }
   translation: { translate: (text: string, from: Lang, to: Lang) => Promise<string> }
   passport: { list: () => Promise<Passport> }
   feed: { list: (page: number, owner?: string) => Promise<FeedPage>; publish: (post: Post) => Promise<Post>; remove: (id: string) => Promise<void> }
@@ -105,7 +104,6 @@ const localApi: Services = {
       date:'2026-12-01', limitation:[...priceLimitation], phrases:[['How much does this cost?','كم سعر هذا؟'],['Could you offer a lower price, please?','هل يمكنك تخفيض السعر من فضلك؟']] }
     return { status:input.sample === 'uncertain' ? 'uncertain' : 'unsupported', limitation:[...priceLimitation] }
   } },
-  voice:{ connect:async () => { await delay(); throw new Error('Live voice is unavailable in the demo. Use text chat to try route changes.') }, disconnect:async () => {} },
   translation:{ translate:async (text,from,to) => {
     await delay()
     const normalize = (value: string) => value.trim().toLowerCase().replace(/[.!?؟]+$/,'')

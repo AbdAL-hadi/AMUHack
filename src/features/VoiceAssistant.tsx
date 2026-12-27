@@ -1,167 +1,184 @@
-import { useEffect,useRef,useState,type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowUpRight, Maximize2, Mic, MicOff, Minimize2, Send, Sparkles, Volume2, VolumeX } from 'lucide-react'
-import { api,demo } from '../lib/api'
-import { useLanguage } from '../lib/i18n'
-import { useAction,useApp } from '../lib/state'
-import type { Change,Lang,Plan,Revision,VoiceContext } from '../lib/types'
-import { DemoTag,ErrorState,Modal,PlanStats } from '../components/ui'
-import { Replan } from './ActiveJourney'
+import {useEffect,useRef,useState} from 'react'
+import {Link} from 'react-router-dom'
+import {AudioLines,Captions,MapPin,Mic,MicOff,Phone,PhoneOff,Send} from 'lucide-react'
+import {Modal,SourceLinks} from '../components/ui'
+import {useLanguage} from '../lib/i18n'
+import {useApp} from '../lib/state'
+import {api} from '../lib/api'
+import {GuideCall,type Phase,type Speaker} from '../lib/guideCall'
+import type {Lang,Local,Point,SourceLink} from '../lib/types'
+import './guide.css'
 
-type Message = { kind:'user'|'assistant'; text:string }
-type Phase = 'disconnected'|'connecting'|'listening'|'thinking'|'speaking'
-const labels = {
-  disconnected:['Disconnected','غير متصل'], connecting:['Connecting…','جارٍ الاتصال…'], listening:['Listening','جارٍ الاستماع'],
-  thinking:['Thinking','جارٍ التفكير'], speaking:['Speaking','جارٍ التحدث'],
-} as const
+const labels:Record<Phase,Local>={
+  ready:['Ready to call','جاهز للمكالمة'],connecting:['Connecting…','جارٍ الاتصال…'],
+  listening:['Listening','المرشد بستمع إلك'],speaking:['Speaking','المرشد بحكي'],
+  thinking:['Thinking…','جارٍ التفكير…'],muted:['Microphone muted','الميكروفون مكتوم'],
+  disconnected:['Call ended','انتهت المكالمة'],error:['Call unavailable','تعذّر الاتصال'],
+}
+const errors:Record<string,Local>={
+  mic:['Allow microphone access, then try again.','اسمح باستخدام الميكروفون وحاول مرة ثانية.'],
+  unsupported:['This browser needs microphone and Web Audio support.','يتطلب الاتصال متصفحًا يدعم الميكروفون ومعالجة الصوت.'],
+  quota:['Call limit reached or quota exhausted. Try later.','وصلنا لحدّ المكالمات أو الحصة المتاحة. جرّب لاحقًا.'],
+  config:['Voice service is not configured.','خدمة الصوت غير مهيأة.'],
+  limit:['Call limit reached.','انتهى الحد المسموح للمكالمة.'],
+  network:['Connection lost. Start a new call to retry.','انقطع الاتصال. ابدأ مكالمة جديدة للمحاولة.'],
+}
+// Keep the city name spelled conventionally even across streamed caption fragments.
+function written(text:string){
+  return text.replace(/([بوف]?)[َُِ]?الْ?[أإ]ُ?دْ?س/g,'$1القدس')
+}
 
-export default function VoiceAssistant() {
-  const { t,lang } = useLanguage()
-  const app = useApp()
-  const action = useAction()
-  const [expanded,setExpanded] = useState(false)
-  const [phase,setPhase] = useState<Phase>('disconnected')
-  const [language,setLanguage] = useState<Lang>(lang)
-  const [mute,setMute] = useState(false)
-  const [speaker,setSpeaker] = useState(true)
-  const [chat,setChat] = useState<Message[]>([])
-  const [entry,setEntry] = useState('')
-  const [change,setChange] = useState<Change>()
-  const [proposal,setProposal] = useState<Plan>()
-  const [showRevision,setShowRevision] = useState(false)
-  const [voiceError,setVoiceError] = useState('')
-  const [locationLabel,setLocationLabel] = useState('')
-  const [transport] = useState(() => ({ session:'',socket:null as WebSocket | null, stream:null as MediaStream | null,
-    recorder:null as MediaRecorder | null, players:new Set<HTMLAudioElement>(), generation:0 }))
-  const transcript = useRef<HTMLDivElement>(null)
-  const active = app.journeys.find(journey => journey.id === app.assistant?.journeyId && journey.status === 'active') ?? app.active
-  const current = active?.plan.stops.find(place => place.id === active.currentId) ?? active?.plan.stops.find(place => !active.visited.includes(place.id) && !active.skipped.includes(place.id))
-  const relatedPlace = app.places.find(place => place.id === app.assistant?.placeId)
-  const context:VoiceContext = { location:app.location,journeyId:active?.id,stopId:current?.id,...app.assistant }
-  const proposalRevision:Revision | undefined = active && proposal ? {
-    plan:proposal, preferences:active.preferences,
-    added:proposal.stops.filter(place => !active.plan.stops.some(stop => stop.id === place.id)),
-    removed:active.plan.stops.filter(place => !active.visited.includes(place.id) && !active.skipped.includes(place.id) && !proposal.stops.some(stop => stop.id === place.id)),
-  } : undefined
-  function disconnect() {
-    transport.generation++
-    const session = transport.session
-    transport.session = ''
-    if (transport.recorder?.state !== 'inactive') transport.recorder?.stop()
-    transport.socket?.close()
-    transport.stream?.getTracks().forEach(track => track.stop())
-    transport.players.forEach(player => { player.pause(); player.removeAttribute('src') })
-    transport.players.clear()
-    transport.stream = null
-    transport.socket = null
-    transport.recorder = null
-    if (session) void api.voice.disconnect(session).catch(() => undefined)
+interface Line {role:Speaker;text:string}
+
+export default function VoiceAssistant(){
+  const app=useApp()
+  const {lang,t}=useLanguage()
+  const [language,setLanguage]=useState<Lang>(lang)
+  const [voice,setVoice]=useState('Kore')
+  const [phase,setPhase]=useState<Phase>('ready')
+  const [error,setError]=useState('')
+  const [muted,setMuted]=useState(false)
+  const [seconds,setSeconds]=useState(0)
+  const [point,setPoint]=useState<Point>()
+  const [gps,setGps]=useState<'idle'|'waiting'|'denied'>('idle')
+  const [lines,setLines]=useState<Line[]>([])
+  const [captions,setCaptions]=useState(true)
+  const [links,setLinks]=useState<SourceLink[]>([])
+  const [entry,setEntry]=useState('')
+  const call=useRef<GuideCall|null>(null)
+  const stage=useRef<HTMLDivElement>(null)
+  const started=useRef(0)
+  const busy=!['ready','disconnected','error'].includes(phase)
+  const connected=busy&&phase!=='connecting'
+  const journey=app.journeys.find(j=>j.id===app.assistant?.journeyId&&j.status==='active')??app.active
+  const remaining=journey?.plan.stops.filter(s=>!journey.visited.includes(s.id)&&!journey.skipped.includes(s.id))??[]
+  const current=journey?.plan.stops.find(s=>s.id===(app.assistant?.stopId??journey.currentId))??remaining[0]
+  const place=app.places.find(p=>p.id===app.assistant?.placeId)
+
+  function finish(){
+    call.current?.close()
+    call.current=null
+    setPhase('disconnected')
+    setMuted(false)
+    setPoint(undefined)
+    setEntry('')
   }
-  useEffect(() => disconnect,[transport])
-  useEffect(() => { if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight },[chat])
-  useEffect(() => { transport.stream?.getAudioTracks().forEach(track => { track.enabled = !mute }) },[mute,transport])
-  useEffect(() => { transport.players.forEach(player => { player.muted = !speaker }) },[speaker,transport])
-  const speakerState = useRef(speaker)
-  speakerState.current = speaker
-  async function connect() {
-    const generation = ++transport.generation
-    setPhase('connecting'); setVoiceError('')
-    if (demo) {
-      try { await api.voice.connect(context,language) } catch {
-        if (generation === transport.generation) { setPhase('disconnected'); setVoiceError(t('Live voice is unavailable in demo mode. Try text chat below.','الصوت المباشر غير متاح في الوضع التجريبي. جرّب المحادثة النصية أدناه.')) }
-      }
-      return
+  useEffect(()=>{
+    const hide=()=>{if(document.hidden&&call.current)finish()}
+    document.addEventListener('visibilitychange',hide)
+    window.addEventListener('pagehide',finish)
+    return ()=>{
+      document.removeEventListener('visibilitychange',hide)
+      window.removeEventListener('pagehide',finish)
+      call.current?.close()
     }
-    try {
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Microphone recording is unavailable.')
-      const stream = await navigator.mediaDevices.getUserMedia({ audio:true })
-      if (generation !== transport.generation) { stream.getTracks().forEach(track => track.stop()); return }
-      transport.stream = stream
-      stream.getAudioTracks().forEach(track => { track.enabled = !mute })
-      const session = await api.voice.connect(context,language)
-      if (generation !== transport.generation) { void api.voice.disconnect(session.id).catch(() => undefined); return }
-      transport.session = session.id
-      const url = new URL(session.signalingUrl,location.href)
-      if (url.protocol !== 'wss:' && !(url.protocol === 'ws:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('The voice connection was rejected.')
-      const socket = new WebSocket(url)
-      const recorder = new MediaRecorder(stream)
-      transport.socket = socket
-      transport.recorder = recorder
-      socket.onopen = () => {
-        if (generation !== transport.generation) return
-        socket.send(JSON.stringify({ type:'start',mimeType:recorder.mimeType,language }))
-        recorder.start(300); setPhase('listening')
-      }
-      recorder.ondataavailable = event => { if (socket.readyState === WebSocket.OPEN && event.data.size) socket.send(event.data) }
-      socket.onmessage = event => {
-        if (generation !== transport.generation || typeof event.data !== 'string') return
-        try {
-          const update = JSON.parse(event.data)
-          if (update.phase in labels) setPhase(update.phase as Phase)
-          if (typeof update.text === 'string') setChat(messages => [...messages,{ kind:update.role === 'user' ? 'user':'assistant',text:update.text }])
-          if (update.change) setChange(update.change as Change)
-          if (update.plan) setProposal(update.plan as Plan)
-          if (typeof update.audio === 'string' && /^data:audio\/[\w.+-]+;base64,/.test(update.audio)) {
-            const audio = new Audio(update.audio); audio.muted = !speakerState.current; transport.players.add(audio)
-            audio.addEventListener('ended',() => transport.players.delete(audio),{ once:true })
-            void audio.play().catch(() => transport.players.delete(audio))
-          }
-        } catch { setVoiceError(t('A voice message could not be read.','تعذّر قراءة رسالة صوتية.')) }
-      }
-      socket.onclose = () => { if (generation === transport.generation) { disconnect(); setPhase('disconnected') } }
-      socket.onerror = () => { if (generation === transport.generation) { disconnect(); setPhase('disconnected'); setVoiceError(t('Voice connection failed.','فشل الاتصال الصوتي.')) } }
-    } catch {
-      if (generation === transport.generation) { disconnect(); setPhase('disconnected'); setVoiceError(t('Voice is unavailable. Check microphone permissions and the service connection.','الصوت غير متاح. تحقّق من إذن الميكروفون واتصال الخدمة.')) }
-    }
+  },[])
+  useEffect(()=>{
+    if(!busy)return
+    const timer=setInterval(()=>{
+      if(started.current)setSeconds(Math.floor((Date.now()-started.current)/1000))
+    },500)
+    return ()=>clearInterval(timer)
+  },[busy])
+
+  function location(){
+    if(point){setPoint(undefined);return}
+    if(!navigator.geolocation){setGps('denied');return}
+    setGps('waiting')
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      setPoint([coords.latitude,coords.longitude].map(x=>Math.round(x*1000)/1000) as Point)
+      setGps('idle')
+    },()=>setGps('denied'),{timeout:8000,enableHighAccuracy:false})
   }
-  function send(message:string) {
-    if (!message.trim() || action.busy) return
-    setChat(messages => [...messages,{ kind:'user',text:message }]); setEntry('')
-    void action.run(() => api.ai.answer(message,context,relatedPlace ?? current),reply => {
-      setChat(messages => [...messages,{ kind:'assistant',text:reply.message[language === 'ar' ? 1:0] }])
-      setChange(reply.change); setProposal(reply.plan)
+  function append(role:Speaker,text:string){
+    setLines(old=>{
+      const last=old.at(-1)
+      return last?.role===role?[...old.slice(0,-1),{role,text:last.text+text}]:[...old,{role,text}]
     })
   }
-  if (showRevision && active) return <Replan journey={active} initial={change} initialRevision={proposalRevision} onClose={() => { setShowRevision(false); setChange(undefined); setProposal(undefined) }}/>
-
-  return <Modal title={t('AI Travel Assistant','مساعد السفر الذكي')} onClose={() => app.setAssistant(null)} expanded={expanded}>
-    <div className="stack assistant-panel">
-      <div className="row wrap"><div className="actions">{demo && <DemoTag/>}<span role="status">{labels[phase][lang === 'ar' ? 1:0]}</span></div>
-      <div className="actions"><select aria-label={t('Conversation language','لغة المحادثة')} value={language} disabled={phase !== 'disconnected'} onChange={event => setLanguage(event.target.value as Lang)}><option value="en">English</option><option value="ar">العربية</option></select>
-        <button className="icon-button" aria-label={expanded ? t('Compact view','عرض مصغّر') : t('Expand assistant','وسّع المساعد')} aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
-      <div className="voice-stage"><div className={'wave ' + (phase === 'disconnected' ? 'idle':'')} aria-hidden="true">{[14,27,38,54,35,23,12].map((height,index) => <i key={index} style={{height:height + 'px',animationDelay:index*85 + 'ms'}}/>)}</div>
-        <div className="actions">
-          <button className="icon-button" aria-label={mute ? t('Unmute microphone','تشغيل الميكروفون') : t('Mute microphone','كتم الميكروفون')} aria-pressed={mute} onClick={() => setMute(!mute)}>{mute ? <MicOff size={18}/> : <Mic size={18}/>}</button>
-          <button className="button primary" onClick={() => phase === 'disconnected' ? void connect() : (disconnect(),setPhase('disconnected'))}>{phase === 'disconnected' ? t('Start voice','ابدأ المحادثة الصوتية') : t('End voice','أنه المحادثة الصوتية')}</button>
-          <button className="icon-button" aria-label={t('Toggle speaker','تبديل مكبّر الصوت')} aria-pressed={speaker} onClick={() => setSpeaker(!speaker)}>{speaker ? <Volume2 size={18}/> : <VolumeX size={18}/>}</button>
+  function start(){
+    if(call.current||document.hidden)return
+    started.current=0
+    setPhase('connecting');setSeconds(0);setError('');setLines([]);setLinks([]);setMuted(false)
+    const live=new GuideCall({
+      phase:value=>{
+        if(value==='listening'&&!started.current)started.current=Date.now()
+        setPhase(value)
+      },
+      fail:code=>{finish();setPhase('error');setError(code)},
+      caption:append,
+      reset:()=>app.notify(t('Reconnected with a new session','عدنا للاتصال بجلسة جديدة')),
+      sources:items=>setLinks(old=>Array.from(new Map([...items,...old].map(x=>[x.url,x])).values()).slice(0,6)),
+      meter:(level,bands)=>{
+        const el=stage.current
+        if(!el)return
+        el.style.setProperty('--energy',String(level))
+        el.querySelectorAll<HTMLElement>('.guide-wave i').forEach((bar,i)=>{
+          bar.style.height=(4+bands[Math.abs(i-16)]*32)+'px'
+        })
+      },
+    })
+    call.current=live
+    void live.start(language,voice,{
+      selected:place?.slug??app.assistant?.placeId,
+      journey:journey&&{current:current?.slug??current?.id,remaining:remaining.filter(s=>s.id!==current?.id).map(s=>s.slug??s.id),
+        budget:journey.preferences.budget,interests:journey.preferences.interests},
+    },point)
+  }
+  const status=muted&&phase==='listening'?'muted':phase
+  const time=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+  const last=lines.at(-1)
+  return <Modal title={t('Quds Guide','مرشد القدس')} expanded onClose={()=>{finish();app.setAssistant(null)}}>
+    <div className="guide-call">
+      <div className="guide-stage" ref={stage} data-active={connected}>
+        <div className="guide-clock"><span/> {busy||seconds?time:t('AI tour guide','مرشد سياحي ذكي')}</div>
+        <button type="button" className="guide-orb" disabled={phase!=='speaking'} aria-label={t('Interrupt guide','قاطع المرشد')}
+          onClick={()=>call.current?.interrupt()}><AudioLines size={49} strokeWidth={1.4}/></button>
+        <div className="guide-wave" aria-hidden="true">{Array.from({length:33},(_,i)=><i key={i}/>)}</div>
+        <strong role="status">{t(labels[status])}</strong>
+        <small>{phase==='speaking'?t('Speak or tap the orb to interrupt','احكي أو اضغط عالدائرة عشان تقاطعني'):place?t(place.name):current?t(current.name):t('Jerusalem · Palestine','القدس · فلسطين')}</small>
+        {busy&&captions&&last&&<p dir="auto" className="guide-caption">{written(last.text).slice(-160)}</p>}
+      </div>
+      {error&&<div className="notice error" role="alert">{t(errors[error]??errors.network)}</div>}
+      {!busy&&<>
+        <div className="guide-settings">
+          <label>{t('Language','اللغة')}<select value={language} onChange={e=>setLanguage(e.target.value as Lang)}>
+            <option value="ar">العربية</option><option value="en">English</option>
+          </select></label>
+          <label>{t('Voice','الصوت')}<select value={voice} onChange={e=>setVoice(e.target.value)}>
+            <option value="Kore">{t('Kore · Clear','Kore · واضح')}</option>
+            <option value="Puck">{t('Puck · Lively','Puck · حيوي')}</option>
+          </select></label>
         </div>
+        <button className="guide-gps" disabled={gps==='waiting'} aria-pressed={!!point} onClick={location}><MapPin size={16}/>{point?t('Approximate location on · Remove','الموقع التقريبي مفعّل · إلغاء'):gps==='waiting'?t('Locating…','جارٍ تحديد الموقع…'):t('Share approximate location for this call','شارك موقعك التقريبي لهذه المكالمة')}</button>
+        {gps==='denied'&&<small>{t('No location shared. You can still call.','لم تتم مشاركة الموقع. يمكنك الاتصال بدونه.')}</small>}
+        <p className="guide-privacy">{t('Starting sends your voice, messages and relevant trip details to Google Gemini. Google may use free-tier data to improve products. Avoid private details. Location stays on our server for nearby search. Calls last up to 5 minutes.','عند الاتصال تُرسل صوتك ورسائلك وتفاصيل الرحلة ذات الصلة إلى Google Gemini. قد تستخدم Google بيانات الخطة المجانية لتحسين منتجاتها. تجنّب التفاصيل الخاصة. يُستخدم الموقع على خادمنا فقط للبحث القريب. حدّ المكالمة ٥ دقائق.')}</p>
+      </>}
+      <div className="guide-controls">
+        {busy&&<button className="icon-button" aria-pressed={muted} disabled={!connected} aria-label={muted?t('Unmute','تشغيل الميكروفون'):t('Mute','كتم الميكروفون')} onClick={()=>{call.current?.mute(!muted);setMuted(!muted)}}>{muted?<MicOff/>:<Mic/>}</button>}
+        <button className={'button '+(busy?'guide-end':'primary')} disabled={gps==='waiting'} onClick={busy?finish:start}>
+          {busy?<PhoneOff size={19}/>:<Phone size={19}/>}{busy?t('End call','إنهاء المكالمة'):t('Start call','ابدأ المكالمة')}
+        </button>
+        {busy&&<button className="icon-button" aria-pressed={captions} aria-label={t('Live captions','النص المباشر')} onClick={()=>setCaptions(!captions)}><Captions/></button>}
       </div>
-      {voiceError && <ErrorState message={voiceError}/>}
-      <div className="notice"><Sparkles size={18}/><span>{relatedPlace ? t(relatedPlace.name) : current ? t(current.name) : t('Jerusalem travel help','مساعدة السفر في القدس')}
-        {active && ' · ' + t(active.title)}{app.location && ' · ' + t('GPS available','الموقع متاح')}{locationLabel}</span>
-        {app.location && !locationLabel && <button className="text-link" onClick={() => setLocationLabel(' · ' + app.location?.map(value => value.toFixed(3)).join(', '))}>{t('Show coordinates','عرض الإحداثيات')}</button>}</div>
-      <div className="transcript" role="log" aria-live="polite" ref={transcript}>
-        {!chat.length && <p>{t('Ask a question about a landmark or change an active route.','اطرح سؤالاً عن معلم أو عدّل مساراً جارياً.')}</p>}
-        {chat.map((message,index) => <div className={'bubble ' + message.kind} key={index}>{message.text}</div>)}
-        {action.busy && <div className="bubble assistant">{t('Thinking…','جارٍ التفكير…')}</div>}
-      </div>
-      {action.error && <ErrorState message={action.error}/>}
-      {proposal && <PlanStats plan={proposal}/>}
-      {(change || proposal) && active && <button className="button outline" onClick={() => setShowRevision(true)}>{t('Review route change','راجع تعديل المسار')}</button>}
-      {proposal && !active && <button className="button outline" onClick={() => void action.run(async () => {
-        const { defaults } = await import('../lib/planner')
-        return app.saveJourney({ id:crypto.randomUUID(),title:['Assistant itinerary','مسار المساعد'],plan:proposal,preferences:{ ...defaults(),language },status:'planned',visited:[],skipped:[] })
-      },() => { setProposal(undefined); app.notify(t('Journey saved','حُفظت الرحلة')) })}>{t('Confirm and save plan','أكّد الخطة واحفظها')}</button>}
-      <div className="chips">
-        <button className="chip" onClick={() => send(t('Shorten my itinerary','اختصر رحلتي'))}>{t('Shorten my itinerary','اختصر رحلتي')}</button>
-        <button className="chip" onClick={() => send(t('Tell me about this landmark','أخبرني عن هذا المعلم'))}>{t('About this landmark','عن هذا المعلم')}</button>
-        <button className="chip" onClick={() => send(t('Where should I go next?','إلى أين أذهب بعد ذلك؟'))}>{t('Next stop','المحطة التالية')}</button>
-        {([['/trips/new','Plan my visit','خطّط لزيارتي'],['/explore?category=food','Find nearby food','ابحث عن طعام قريب'],['/translate','Translate','ترجمة'],['/fair-price','Understand a price','تعرّف إلى السعر']] as const).map(([to,en,ar]) =>
-          <Link className="chip" key={to} to={to} onClick={() => app.setAssistant(null)}>{t(en,ar)}<ArrowUpRight size={14}/></Link>)}
-      </div>
-      <form className="chat-entry" onSubmit={(event:FormEvent) => { event.preventDefault(); send(entry) }}>
-        <input aria-label={t('Message','الرسالة')} placeholder={t('Type a message…','اكتب رسالة…')} value={entry} onChange={event => setEntry(event.target.value)}/>
-        <button className="icon-button primary" aria-label={t('Send message','أرسل الرسالة')} disabled={!entry.trim() || action.busy}><Send size={18}/></button>
+      {!!lines.length&&<details><summary>{t('Conversation','نص المحادثة')}</summary>
+        <div className="transcript">{lines.map((line,i)=><div key={i} dir="auto" className={'bubble '+(line.role==='user'?'user':'assistant')}>{written(line.text)}</div>)}</div>
+      </details>}
+      <SourceLinks sources={links}/>
+      {!busy&&<div className="chips">{([['/trips/new','Plan my visit','خطّط لزيارتي'],['/explore?category=food','Find food','مطاعم'],['/translate','Translate','ترجمة'],['/fair-price','Check prices','الأسعار']] as const).map(([to,en,ar])=><Link key={to} className="chip" to={to} onClick={()=>app.setAssistant(null)}>{t(en,ar)}</Link>)}</div>}
+      <form className="chat-entry" onSubmit={async e=>{
+        e.preventDefault()
+        const text=entry.trim()
+        if(!text)return
+        setEntry('');append('user',text)
+        if(connected)call.current?.text(text)
+        else {
+          const reply=await api.ai.answer(text,{placeId:place?.id,journeyId:journey?.id},place)
+          if(!call.current)append('guide',t(reply.message))
+        }
+      }}>
+        <input maxLength={400} disabled={phase==='connecting'} aria-label={t('Message','الرسالة')} value={entry} onChange={e=>setEntry(e.target.value)} placeholder={connected?t('Message the guide…','اكتب للمرشد…'):t('Local demo chat…','دردشة تجريبية محلية…')}/>
+        <button className="icon-button primary" disabled={!entry.trim()||phase==='connecting'} aria-label={t('Send','إرسال')}><Send size={18}/></button>
       </form>
     </div>
   </Modal>

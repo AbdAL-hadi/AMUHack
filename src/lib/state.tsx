@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { getAccount, subscribeAccount } from './auth'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { api, demo } from './api'
 import { isWalkingPlace } from './planner'
 import type { DiscoveredPlace, Journey, Place, Point, Profile, Trip, VoiceContext } from './types'
@@ -43,7 +44,7 @@ export function useAction() {
 interface AppState {
   places: DiscoveredPlace[]; walkingPlaces:Place[]; catalogLoading: boolean; catalogError:string; reloadCatalog: () => void
   journeys: Journey[]; trips: Trip[]; active?: Journey; loading: boolean; error: string; retry: () => void
-  profile: Profile | null; accountLoading:boolean; setProfile: (profile: Profile | null) => void
+  profile: Profile | null; accountLoading:boolean; accountError:string
   saved: string[]; savePlace: (id: string) => Promise<void>
   saveJourney: (journey: Journey) => Promise<Journey>; saveTrip: (trip: Trip) => Promise<Trip>
   assistant: VoiceContext | null; setAssistant: (context: VoiceContext | null) => void; location?:Point; setLocation:(point:Point)=>void
@@ -52,18 +53,21 @@ interface AppState {
 const State = createContext<AppState | null>(null)
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [profile,setProfile] = useState<Profile | null>(null)
-  const [accountLoading,setAccountLoading] = useState(true)
+  const { profile, loading:accountLoading, error:accountError } = useSyncExternalStore(subscribeAccount,getAccount)
   const [assistant,setAssistant] = useState<VoiceContext | null>(null)
   const [location,setLocation] = useState<Point>()
   const [toast,notify] = useState('')
   const catalog = useResource(api.places.list)
   const walkingPlaces = useMemo(() => (catalog.value ?? []).filter(isWalkingPlace),[catalog.value])
   useEffect(() => {
-    let relevant = true
-    api.auth.session().then(session => { if (relevant) setProfile(session?.profile ?? null) }).catch(() => undefined)
-      .finally(() => { if (relevant) setAccountLoading(false) })
-    return () => { relevant = false }
+    const refresh = () => { if (!document.hidden) void api.auth.restore() }
+    void api.auth.restore()
+    window.addEventListener('focus',refresh)
+    const timer = window.setInterval(() => { if (getAccount().profile) refresh() },60000)
+    return () => {
+      window.removeEventListener('focus',refresh)
+      window.clearInterval(timer)
+    }
   },[])
   useEffect(() => {
     if (!toast) return
@@ -102,7 +106,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     savedPlaces.setValue({ ids,identity })
   }
   return <State.Provider value={{ places:catalog.value ?? [], walkingPlaces, catalogLoading:catalog.loading, catalogError:catalog.error,
-    reloadCatalog:catalog.retry, journeys,trips,active,loading:accountLoading || library.loading, error:library.error, retry:library.retry, profile,accountLoading,setProfile,
+    reloadCatalog:catalog.retry, journeys,trips,active,loading:accountLoading || library.loading, error:library.error, retry:library.retry, profile,accountLoading,accountError,
     saved,savePlace,saveJourney,saveTrip,assistant,setAssistant,location,setLocation,toast,notify }}>
     {children}
   </State.Provider>

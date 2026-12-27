@@ -1,0 +1,967 @@
+[
+  {
+    "id": "prod_001",
+    "name": {
+      "ar": "صابون نابلسي 150 غ",
+      "en": "Nabulsi Olive Oil Soap 150 g"
+    },
+    "category": "personal_care",
+    "keywords": [
+      "soap",
+      "nabulsi soap",
+      "صابون نابلسي",
+      "صابون زيت زيتون",
+      "150g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 150 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 150 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 7,
+      "max": 7,
+      "currency": "ILS"
+    },
+    "unit": "bar",
+    "size": "150 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil-soap"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_002",
+    "name": {
+      "ar": "صابون نابلسي سائل 250 مل",
+      "en": "Nabulsi Liquid Soap 250 ml"
+    },
+    "category": "personal_care",
+    "keywords": [
+      "liquid soap",
+      "nabulsi soap",
+      "صابون سائل",
+      "250ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 250 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 250 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 11,
+      "max": 11,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "250 ml",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil-soap"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_003",
+    "name": {
+      "ar": "صابون نابلسي سائل 500 مل",
+      "en": "Nabulsi Liquid Soap 500 ml"
+    },
+    "category": "personal_care",
+    "keywords": [
+      "liquid soap",
+      "nabulsi soap",
+      "صابون سائل",
+      "500ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 500 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 500 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 20,
+      "max": 20,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "500 ml",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil-soap"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_004",
+    "name": {
+      "ar": "زعتر فلسطيني 250 غ",
+      "en": "Palestinian Zaatar Blend 250 g"
+    },
+    "category": "spices",
+    "keywords": [
+      "zaatar",
+      "thyme blend",
+      "زعتر",
+      "250g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 250 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 250 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 10,
+      "max": 10,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "250 g",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_005",
+    "name": {
+      "ar": "زعتر فلسطيني 500 غ",
+      "en": "Palestinian Zaatar Blend 500 g"
+    },
+    "category": "spices",
+    "keywords": [
+      "zaatar",
+      "thyme blend",
+      "زعتر",
+      "500g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 500 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 500 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 18,
+      "max": 18,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "500 g",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all?page=2"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_006",
+    "name": {
+      "ar": "زعتر فلسطيني 1 كغ",
+      "en": "Palestinian Zaatar Blend 1 kg"
+    },
+    "category": "spices",
+    "keywords": [
+      "zaatar",
+      "thyme blend",
+      "زعتر",
+      "1kg"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 1 kg. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 1 kg. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 30,
+      "max": 30,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "1 kg",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_007",
+    "name": {
+      "ar": "زيتون أخضر مخلل 340 غ",
+      "en": "Palestinian Pickled Green Olives 340 g"
+    },
+    "category": "food",
+    "keywords": [
+      "green olives",
+      "pickled olives",
+      "زيتون أخضر",
+      "زيتون مخلل",
+      "340g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 340 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 340 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 10,
+      "max": 10,
+      "currency": "ILS"
+    },
+    "unit": "jar",
+    "size": "340 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_008",
+    "name": {
+      "ar": "زيتون أخضر فلسطيني 907 غ",
+      "en": "Palestinian Green Olives 907 g"
+    },
+    "category": "food",
+    "keywords": [
+      "green olives",
+      "زيتون أخضر",
+      "907g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 907 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 907 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 24,
+      "max": 24,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "907 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_009",
+    "name": {
+      "ar": "فلفل حار فلسطيني 300 غ",
+      "en": "Hot Palestinian Pepper 300 g"
+    },
+    "category": "food",
+    "keywords": [
+      "hot pepper",
+      "فلفل حار",
+      "300g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 300 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 300 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 9,
+      "max": 9,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "300 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_010",
+    "name": {
+      "ar": "دقة فلسطينية 350 غ",
+      "en": "Palestinian Dukkah Blend 350 g"
+    },
+    "category": "spices",
+    "keywords": [
+      "dukkah",
+      "spice blend",
+      "دقة",
+      "350g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 350 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 350 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 11,
+      "max": 11,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "350 g",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_011",
+    "name": {
+      "ar": "قزحة 500 غ",
+      "en": "Black Seed Paste 500 g"
+    },
+    "category": "food",
+    "keywords": [
+      "black seed paste",
+      "qizha",
+      "قزحة",
+      "500g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 500 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 500 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 20,
+      "max": 20,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "500 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_012",
+    "name": {
+      "ar": "فريكة خضراء 500 غ",
+      "en": "Green Freekeh 500 g"
+    },
+    "category": "food",
+    "keywords": [
+      "freekeh",
+      "green wheat",
+      "فريكة",
+      "500g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 500 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 500 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 10,
+      "max": 10,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "500 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_013",
+    "name": {
+      "ar": "مفتول 700 غ",
+      "en": "Palestinian Maftoul 700 g"
+    },
+    "category": "food",
+    "keywords": [
+      "maftoul",
+      "couscous",
+      "مفتول",
+      "700g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 700 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 700 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 12,
+      "max": 12,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "700 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_014",
+    "name": {
+      "ar": "تمر مجدول 907 غ",
+      "en": "Palestinian Medjool Dates 907 g"
+    },
+    "category": "food",
+    "keywords": [
+      "medjool",
+      "dates",
+      "تمر مجدول",
+      "907g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 907 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 907 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 30,
+      "max": 30,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "907 g",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/medjool-dates"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_015",
+    "name": {
+      "ar": "تمر مجدول 1.81 كغ",
+      "en": "Palestinian Medjool Dates 1.81 kg"
+    },
+    "category": "food",
+    "keywords": [
+      "medjool",
+      "dates",
+      "تمر مجدول",
+      "1.81kg"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 1.81 kg. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 1.81 kg. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 55,
+      "max": 55,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "1.81 kg",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/medjool-dates"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_016",
+    "name": {
+      "ar": "ورق زعتر مجفف 100 غ",
+      "en": "Dried Thyme Leaves 100 g"
+    },
+    "category": "spices",
+    "keywords": [
+      "thyme leaves",
+      "dried thyme",
+      "ورق زعتر",
+      "100g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 100 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 100 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 10,
+      "max": 10,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "100 g",
+    "quality": "premium",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_017",
+    "name": {
+      "ar": "ميرمية مجففة 100 غ",
+      "en": "Dried Sage 100 g"
+    },
+    "category": "spices",
+    "keywords": [
+      "sage",
+      "dried sage",
+      "ميرمية",
+      "100g"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 100 g. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 100 g. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 11,
+      "max": 11,
+      "currency": "ILS"
+    },
+    "unit": "pack",
+    "size": "100 g",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_018",
+    "name": {
+      "ar": "زيت حبة البركة 100 مل",
+      "en": "Black Seed Oil 100 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "black seed oil",
+      "زيت حبة البركة",
+      "100ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 100 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 100 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 20,
+      "max": 20,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "100 ml",
+    "quality": null,
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/all/%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86?page=1"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_019",
+    "name": {
+      "ar": "زيت زيتون بكر ممتاز 250 مل",
+      "en": "Extra Virgin Olive Oil 250 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "olive oil",
+      "extra virgin",
+      "زيت زيتون",
+      "بكر ممتاز",
+      "250ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 250 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 250 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 16,
+      "max": 16,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "250 ml",
+    "quality": "extra virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_020",
+    "name": {
+      "ar": "زيت زيتون بكر ممتاز 500 مل",
+      "en": "Extra Virgin Olive Oil 500 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "olive oil",
+      "extra virgin",
+      "زيت زيتون",
+      "بكر ممتاز",
+      "500ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 500 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 500 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 30,
+      "max": 30,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "500 ml",
+    "quality": "extra virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_021",
+    "name": {
+      "ar": "زيت زيتون بكر ممتاز 750 مل",
+      "en": "Extra Virgin Olive Oil 750 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "olive oil",
+      "extra virgin",
+      "زيت زيتون",
+      "بكر ممتاز",
+      "750ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 750 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 750 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 42,
+      "max": 42,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "750 ml",
+    "quality": "extra virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_022",
+    "name": {
+      "ar": "زيت زيتون بكر ممتاز عضوي 250 مل",
+      "en": "Organic Extra Virgin Olive Oil 250 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "organic olive oil",
+      "extra virgin",
+      "زيت زيتون عضوي",
+      "250ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 250 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 250 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 22,
+      "max": 22,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "250 ml",
+    "quality": "organic extra virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_023",
+    "name": {
+      "ar": "زيت زيتون بكر ممتاز عضوي 500 مل",
+      "en": "Organic Extra Virgin Olive Oil 500 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "organic olive oil",
+      "extra virgin",
+      "زيت زيتون عضوي",
+      "500ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 500 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 500 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 42,
+      "max": 42,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "500 ml",
+    "quality": "organic extra virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_024",
+    "name": {
+      "ar": "زيت زيتون بكر ممتاز عضوي 750 مل",
+      "en": "Organic Extra Virgin Olive Oil 750 ml"
+    },
+    "category": "food",
+    "keywords": [
+      "organic olive oil",
+      "extra virgin",
+      "زيت زيتون عضوي",
+      "750ml"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 750 ml. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 750 ml. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 55,
+      "max": 55,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "750 ml",
+    "quality": "organic extra virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_025",
+    "name": {
+      "ar": "زيت زيتون بكر 1 لتر بلاستيك",
+      "en": "Virgin Olive Oil 1 L Plastic"
+    },
+    "category": "food",
+    "keywords": [
+      "virgin olive oil",
+      "plastic bottle",
+      "زيت زيتون بكر",
+      "1 لتر"
+    ],
+    "description": {
+      "ar": "منتج بعبوة 1 L. السعر المعروض لدى Al Ard على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Packaged product, size 1 L. Published online listing at Al Ard; not a local market survey."
+    },
+    "priceRange": {
+      "min": 43,
+      "max": 43,
+      "currency": "ILS"
+    },
+    "unit": "bottle",
+    "size": "1 L",
+    "quality": "virgin",
+    "region": "Nablus-area online retailer, West Bank, Palestine",
+    "sources": [
+      "https://alardproducts.ps/en/collections/olive-oil"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_026",
+    "name": {
+      "ar": "حقيبة مطرزة بنجمة حمراء",
+      "en": "Embroidered Tote Bag – Red Star V"
+    },
+    "category": "handicrafts",
+    "keywords": [
+      "tote bag",
+      "embroidery",
+      "red star",
+      "حقيبة مطرزة",
+      "نجمة حمراء"
+    ],
+    "description": {
+      "ar": "حقيبة سوداء بتطريز نجمة حمراء وشكل V. السعر المعروض لدى Palestine in a Box على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Black tote with red star and V-pattern embroidery. Published online listing at Palestine in a Box; not a local market survey."
+    },
+    "priceRange": {
+      "min": 95,
+      "max": 95,
+      "currency": "ILS"
+    },
+    "unit": "piece",
+    "size": null,
+    "quality": null,
+    "region": "Hebron-based online retailer, West Bank, Palestine",
+    "sources": [
+      "https://palestineinabox.com/en/shop/page/5/?per_page=18&v=840b53eac1eb"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_027",
+    "name": {
+      "ar": "حقيبة مطرزة ملونة بشكل V",
+      "en": "Embroidered Tote Bag – Colorful V"
+    },
+    "category": "handicrafts",
+    "keywords": [
+      "tote bag",
+      "embroidery",
+      "colorful V",
+      "حقيبة مطرزة"
+    ],
+    "description": {
+      "ar": "حقيبة مطرزة بنمط V متعدد الألوان. السعر المعروض لدى Palestine in a Box على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Tote with a multicolor embroidered V pattern. Published online listing at Palestine in a Box; not a local market survey."
+    },
+    "priceRange": {
+      "min": 110,
+      "max": 110,
+      "currency": "ILS"
+    },
+    "unit": "piece",
+    "size": null,
+    "quality": "hand embroidered",
+    "region": "Hebron-based online retailer, West Bank, Palestine",
+    "sources": [
+      "https://palestineinabox.com/en/shop/page/5/?per_page=18&v=840b53eac1eb"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_028",
+    "name": {
+      "ar": "حقيبة مطرزة بنمط هندسي",
+      "en": "Geometric Hand-Embroidered Tote Bag"
+    },
+    "category": "handicrafts",
+    "keywords": [
+      "tote bag",
+      "geometric embroidery",
+      "حقيبة تطريز",
+      "هندسي"
+    ],
+    "description": {
+      "ar": "حقيبة بنمط تطريز هندسي في الوسط. السعر المعروض لدى Palestine in a Box على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Tote featuring central geometric embroidery. Published online listing at Palestine in a Box; not a local market survey."
+    },
+    "priceRange": {
+      "min": 110,
+      "max": 110,
+      "currency": "ILS"
+    },
+    "unit": "piece",
+    "size": null,
+    "quality": "hand embroidered",
+    "region": "Hebron-based online retailer, West Bank, Palestine",
+    "sources": [
+      "https://palestineinabox.com/en/shop/page/5/?per_page=18&v=840b53eac1eb"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_029",
+    "name": {
+      "ar": "طبق زيتون خزفي بيضاوي",
+      "en": "Ceramic Oval Olive Dish – Olive Branch"
+    },
+    "category": "handicrafts",
+    "keywords": [
+      "ceramic dish",
+      "olive dish",
+      "pottery",
+      "طبق زيتون",
+      "خزف خليلي"
+    ],
+    "description": {
+      "ar": "طبق بيضاوي مزين بغصن زيتون. السعر المعروض لدى Palestine in a Box على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Oval ceramic dish decorated with an olive branch. Published online listing at Palestine in a Box; not a local market survey."
+    },
+    "priceRange": {
+      "min": 25,
+      "max": 25,
+      "currency": "ILS"
+    },
+    "unit": "piece",
+    "size": "18.5 × 12.5 × 3 cm",
+    "quality": null,
+    "region": "Hebron-based online retailer, West Bank, Palestine",
+    "sources": [
+      "https://palestineinabox.com/en/product/oval-olive-dish-olive-branch-18-5-x-12-5-x-3-cm/?v=840b53eac1eb"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  },
+  {
+    "id": "prod_030",
+    "name": {
+      "ar": "صينية خشبية بنقشة غصن الزيتون",
+      "en": "Wooden Tray – Olive Branch 32 × 32 cm"
+    },
+    "category": "handicrafts",
+    "keywords": [
+      "wooden tray",
+      "ceramic tiles",
+      "olive branch",
+      "صينية خشبية",
+      "خزف"
+    ],
+    "description": {
+      "ar": "صينية بإطار خشبي وأربع بلاطات خزفية؛ نوع الخشب غير مؤكد. السعر المعروض لدى Palestine in a Box على الإنترنت، وليس مسحاً لأسعار السوق.",
+      "en": "Wood-framed tray with four ceramic tiles; wood species is not confirmed. Published online listing at Palestine in a Box; not a local market survey."
+    },
+    "priceRange": {
+      "min": 69,
+      "max": 69,
+      "currency": "ILS"
+    },
+    "unit": "piece",
+    "size": "32 × 32 cm",
+    "quality": null,
+    "region": "Hebron-based online retailer, West Bank, Palestine",
+    "sources": [
+      "https://palestineinabox.com/en/product/wooden-tray-with-olive-branch-pattern-large-size-32x32-cm/?v=840b53eac1eb"
+    ],
+    "lastVerified": "2026-12-27",
+    "confidence": "low"
+  }
+]

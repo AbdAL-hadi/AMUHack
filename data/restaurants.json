@@ -1,0 +1,675 @@
+[
+  {
+    "id": "rest_001",
+    "name": {
+      "ar": "نوشا",
+      "en": "Nosha Restaurant & Cafe"
+    },
+    "category": "restaurant",
+    "cuisine": "Palestinian / Lebanese / International",
+    "description": {
+      "ar": "مطعم ومقهى قرب منتزه العائلات، يقدم فطوراً وأطباقاً متنوعة. الموقع ينشر أسعار أطباق منفردة، منها الكنافة 20 شيكلاً.",
+      "en": "Restaurant and café opposite Al-Ailat Park, offering breakfast and varied dishes. Its menu lists individual dishes including knafeh for ILS 20."
+    },
+    "address": "Opposite Al-Ailat Park, Rafidia, Nablus, Palestine",
+    "location": {
+      "latitude": 32.22393188,
+      "longitude": 35.25238812
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": "Sat–Thu 09:30–00:00; Fri 12:00–00:00",
+    "phone": "+97092383330",
+    "website": "https://nosharestaurant.com/",
+    "imageUrl": null,
+    "sources": [
+      "https://nosharestaurant.com/",
+      "https://www.restaurants10.com/PS/Nablus/101384239412374/Nosha-Restaurant-%26-Cafe"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_002",
+    "name": {
+      "ar": "كنافة الأقصى",
+      "en": "Al Aqsa Kunafeh"
+    },
+    "category": "dessert_shop",
+    "cuisine": "Palestinian sweets",
+    "description": {
+      "ar": "محل حلويات في البلدة القديمة متخصص بالكنافة.",
+      "en": "Old City sweets shop specializing in knafeh."
+    },
+    "address": "Old City, 6796+JF8, Nablus, Palestine",
+    "location": {
+      "latitude": 32.219037,
+      "longitude": 35.261203
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://restaurants.ps/restaurant/91-al-aqsa-kunafeh?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_003",
+    "name": {
+      "ar": "أنتيك كافيه",
+      "en": "Cafe Antique"
+    },
+    "category": "cafe",
+    "cuisine": null,
+    "description": {
+      "ar": "مقهى في نابلس يقدم الفطور وفق دليل المطاعم.",
+      "en": "Nablus café listed as serving breakfast."
+    },
+    "address": "Nasser Street, Nablus, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": "Sat–Thu 10:00–20:00; Fri closed",
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/nablus?lang=en&page=1",
+      "https://restaurants.ps/restaurant/42-cafe-antique?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_004",
+    "name": {
+      "ar": "دبليو",
+      "en": "W Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": null,
+    "description": {
+      "ar": "مطعم في نابلس مدرج بخيارات للفطور والعائلات.",
+      "en": "Nablus restaurant listed with breakfast and family dining options."
+    },
+    "address": "Tunis Street area, 66JP+394, Nablus, Palestine",
+    "location": {
+      "latitude": 32.230137,
+      "longitude": 35.235953
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/nablus?lang=en&page=1",
+      "https://restaurants.ps/restaurant/25-w-restaurant?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_005",
+    "name": {
+      "ar": "التيتي للحلاوة والزلابية",
+      "en": "Al-Titi Halawa & Zalabia"
+    },
+    "category": "dessert_shop",
+    "cuisine": "Palestinian sweets",
+    "description": {
+      "ar": "محل حلويات في نابلس يبيع الحلاوة والزلابية.",
+      "en": "Nablus sweets shop selling halawa and zalabia."
+    },
+    "address": "Nablus, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/nablus?category=restaurant&lang=en",
+      "https://www.restaurants.ps/restaurant/123-al-titi-halawa-zalabia?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_006",
+    "name": {
+      "ar": "دارنا",
+      "en": "Darna Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": "Mediterranean / Palestinian",
+    "description": {
+      "ar": "مطعم في رام الله يقدم المشاوي والسلطات والخبز.",
+      "en": "Ramallah restaurant serving Mediterranean grills, salads and bread."
+    },
+    "address": "Al Sahel Street, Ramallah, Palestine",
+    "location": {
+      "latitude": 31.90215,
+      "longitude": 35.19804
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": "Daily 12:00–00:00",
+    "phone": "+97022950590",
+    "website": "https://darna.ps/index.php",
+    "imageUrl": null,
+    "sources": [
+      "https://darna.ps/index.php",
+      "https://www.darna.ps/etemplate.php?id=5",
+      "https://palestinian-territory.worldplaces.me/view-place/79841947-darna-restaurant.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_007",
+    "name": {
+      "ar": "لازورد",
+      "en": "LAZAWARD"
+    },
+    "category": "restaurant",
+    "cuisine": null,
+    "description": {
+      "ar": "مطعم عائلي في حي الطيرة مع فطور وجلسات خارجية.",
+      "en": "Family-oriented restaurant in Al-Tireh with breakfast and outdoor seating."
+    },
+    "address": "George Habash Square, Al Tireh Street, Ramallah, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": "Sat–Thu 11:30–23:30; Fri 11:30–23:00",
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://restaurants.ps/restaurant/190-lazaward?lang=en",
+      "https://www.restaurants.ps/restaurant/190-lazaward?lang=ar"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_008",
+    "name": {
+      "ar": "برونتو",
+      "en": "Pronto Resto Café"
+    },
+    "category": "cafe",
+    "cuisine": "Italian",
+    "description": {
+      "ar": "مقهى ومطعم يقدم أطباقاً بطابع إيطالي.",
+      "en": "Italian-style restaurant and café in Ramallah."
+    },
+    "address": "Ramallah, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://visitpalestine.ps/destinations/ramallah-2/ramallah-food-and-nightlife/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_009",
+    "name": {
+      "ar": "زمان كافيه",
+      "en": "Zaman Café"
+    },
+    "category": "cafe",
+    "cuisine": null,
+    "description": {
+      "ar": "مقهى محلي مدرج في دليل السياحة لمدينة رام الله.",
+      "en": "Local café listed in the Ramallah tourism guide."
+    },
+    "address": "Central Ramallah, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://visitpalestine.ps/destinations/ramallah-2/ramallah-food-and-nightlife/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_010",
+    "name": {
+      "ar": "السفراء",
+      "en": "Al-Sufara Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": "Palestinian",
+    "description": {
+      "ar": "مطعم يقدم الطعام المحلي قرب كنيسة المهد.",
+      "en": "Local food restaurant near the Church of the Nativity."
+    },
+    "address": "Al Mahd Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": "+97022742748",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://tourpalestine.ps/en/listing/al-sufara-restaurant"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_011",
+    "name": {
+      "ar": "عفتيم",
+      "en": "Afteem Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": "Middle Eastern",
+    "description": {
+      "ar": "مطعم معروف بأطباق الحمص والفلافل قرب مركز بيت لحم السياحي.",
+      "en": "Middle Eastern restaurant listed for hummus and falafel near the Bethlehem visitor center."
+    },
+    "address": "Manger Square / Al Mahd Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": 31.70473,
+      "longitude": 35.20575
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": "+970599033054",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.tripadvisor.co.uk/RestaurantsNear-g293978-d7824672-Visit_Palestine_Center-Bethlehem_West_Bank.html",
+      "https://mapcarta.com/N3405888418",
+      "https://www.google.com/maps/search/?api=1&query=Afteem+Restaurant&query_place_id=ChIJJYQd_AfZAhURlHE5pMye9E4"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_012",
+    "name": {
+      "ar": "أوتو",
+      "en": "OTTO"
+    },
+    "category": "restaurant",
+    "cuisine": "Italian",
+    "description": {
+      "ar": "مطعم إيطالي في شارع الكركفة مع جلسات خارجية.",
+      "en": "Italian restaurant on Karkafe Street with outdoor seating."
+    },
+    "address": "Karkafe Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/restaurant/615-otto?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_013",
+    "name": {
+      "ar": "فييندو",
+      "en": "Viendo Restaurant & Cafe"
+    },
+    "category": "restaurant",
+    "cuisine": null,
+    "description": {
+      "ar": "مطعم ومقهى يقدم الفطور والقهوة والحلويات.",
+      "en": "Restaurant and café offering breakfast, coffee and desserts."
+    },
+    "address": "P672+C64, Bethlehem, Palestine",
+    "location": {
+      "latitude": 31.713513,
+      "longitude": 35.200578
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/restaurant/845-viendo-restaurant-cafe?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_014",
+    "name": {
+      "ar": "الوادي الأخضر وسمر بارك",
+      "en": "Green Valley Restaurant & Samar Cafe"
+    },
+    "category": "restaurant",
+    "cuisine": "Mediterranean / Middle Eastern",
+    "description": {
+      "ar": "مطعم ومقهى عائلي في شارع عين السلطان يقدم المأكولات الشرقية والغربية.",
+      "en": "Family restaurant and café serving eastern and western dishes."
+    },
+    "address": "Ein Al Sultan Street, Jericho, Palestine",
+    "location": {
+      "latitude": 31.86142,
+      "longitude": 35.45294
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": "+97022322349",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.tripadvisor.com/Restaurant_Review-g297750-d7787863-Reviews-Green_Valley_Restaurant_Samar_Cafe-Jericho_West_Bank.html",
+      "https://palestinian-territory.worldplaces.me/restaurants-in-jericho/56305039-green-valley-restaurant-samar-cafe.html",
+      "https://palestinian-territory.worldplaces.me/places-in-jericho/25946444-green-valley-resturant-and-samar-cafe.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_015",
+    "name": {
+      "ar": "مطعم تيمبتيشن",
+      "en": "Temptation Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": "Palestinian / Mediterranean",
+    "description": {
+      "ar": "مطعم في المركز السياحي قرب تل السلطان، يقدم المشاوي والمقلوبة.",
+      "en": "Restaurant at the tourist center near Tell es-Sultan, offering grills and maqluba."
+    },
+    "address": "Temptation Tourist Center, Tell es-Sultan, Jericho, Palestine",
+    "location": {
+      "latitude": 31.8691,
+      "longitude": 35.44389
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": "+970593020631",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.tripadvisor.com/Restaurant_Review-g297750-d6594043-Reviews-Temptation_Restaurant-Jericho_West_Bank.html",
+      "https://palestinian-territory.worldplaces.me/view-place/57292656-temptation-tourist-center-and-restaurant.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_016",
+    "name": {
+      "ar": "العقيد ساندويش",
+      "en": "AlAqeed Sandwich & More"
+    },
+    "category": "fast_food",
+    "cuisine": "Fast food",
+    "description": {
+      "ar": "مطعم وجبات سريعة في أريحا مع خيارات للفطور.",
+      "en": "Fast-food restaurant in Jericho with breakfast options."
+    },
+    "address": "Jericho, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/restaurant/632-alaqeed-sandwich-more?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_017",
+    "name": {
+      "ar": "فاير برغر وبيتزا",
+      "en": "Fire Burger & Pizza"
+    },
+    "category": "fast_food",
+    "cuisine": "Burgers / Pizza",
+    "description": {
+      "ar": "مطعم يقدم البرغر والبيتزا في أريحا.",
+      "en": "Burger and pizza restaurant in Jericho."
+    },
+    "address": "VC7X+RF, Jericho, Palestine",
+    "location": {
+      "latitude": 31.864562,
+      "longitude": 35.448687
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/restaurant/988-fire-burger-pizza?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_018",
+    "name": {
+      "ar": "مطعم القدس",
+      "en": "Al-Quds Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": "Eastern / Western",
+    "description": {
+      "ar": "مطعم عند مدخل الخليل، اسمه القدس لكن موقعه في مدينة الخليل.",
+      "en": "Restaurant at the entrance to Hebron; despite its name it is located in Hebron."
+    },
+    "address": "City entrance, Hebron, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": "+97022297773",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.mahmiyat.ps/en/ecotourism/2921.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_019",
+    "name": {
+      "ar": "أبو مازن",
+      "en": "Abu Mazen Restaurant"
+    },
+    "category": "restaurant",
+    "cuisine": "Palestinian",
+    "description": {
+      "ar": "فرع مطعم محلي في المنطقة الصناعية في الخليل.",
+      "en": "Local restaurant branch in the industrial area of Hebron."
+    },
+    "address": "Industrial Zone, Hebron, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": "+97022226168",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://yellowpages.com.ps/en/companies/4407-%D9%85%D8%B7%D8%B9%D9%85-%D8%A7%D8%A8%D9%88-%D9%85%D8%A7%D8%B2%D9%86/branches",
+      "https://abumazengroup.ps/web/en/about-the-founder/"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "rest_020",
+    "name": {
+      "ar": "جريل فلسطين",
+      "en": "Grill Palestine"
+    },
+    "category": "restaurant",
+    "cuisine": "Grills",
+    "description": {
+      "ar": "مطعم مشاوي في الخليل مدرج بخيارات للعائلات.",
+      "en": "Hebron grill restaurant listed as family-friendly."
+    },
+    "address": "Traffic Department Street, opposite Al-Natsheh roastery, Hebron, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "priceRange": {
+      "min": null,
+      "max": null,
+      "currency": "ILS",
+      "unit": "person"
+    },
+    "openingHours": null,
+    "phone": null,
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://www.restaurants.ps/restaurant/734-grill-palestine?lang=en"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  }
+]

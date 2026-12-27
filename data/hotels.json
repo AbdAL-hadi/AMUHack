@@ -1,0 +1,386 @@
+[
+  {
+    "id": "hotel_001",
+    "name": {
+      "ar": "فندق الياسمين",
+      "en": "Al Yasmeen Hotel"
+    },
+    "description": {
+      "ar": "فندق وسط نابلس بطابع معماري تراثي.",
+      "en": "Heritage-style hotel in downtown Nablus."
+    },
+    "category": "hotel",
+    "address": "Downtown, Nablus, Palestine",
+    "location": {
+      "latitude": 32.21977,
+      "longitude": 35.26192
+    },
+    "stars": 3,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [],
+    "phone": "+97092333555",
+    "website": "https://www.alyasmeen.com/",
+    "imageUrl": null,
+    "sources": [
+      "https://tourism.ps/nablus-hotels-table/",
+      "https://www.alyasmeen.com/zeit-ou-zaater/",
+      "https://palestinian-territory.worldplaces.me/hotels-in-nablus/25926474-al-yasmeen-hotel.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_002",
+    "name": {
+      "ar": "فندق فيينا",
+      "en": "Vienna Hotel"
+    },
+    "description": {
+      "ar": "فندق في رفيديا يضم غرفاً وأجنحة.",
+      "en": "Hotel in Rafidia offering rooms and suites."
+    },
+    "category": "hotel",
+    "address": "Rafidia, Nablus, Palestine",
+    "location": {
+      "latitude": 32.22609,
+      "longitude": 35.22937
+    },
+    "stars": 5,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "wifi",
+      "parking",
+      "swimming_pool",
+      "restaurant",
+      "spa",
+      "family_rooms"
+    ],
+    "phone": "+970594200020",
+    "website": "https://viennahotel.ps/",
+    "imageUrl": null,
+    "sources": [
+      "https://viennahotel.ps/",
+      "https://viennahotel.ps/contact/",
+      "https://www.palestinehotels.org/",
+      "https://mapcarta.com/ar/N14116356515"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_003",
+    "name": {
+      "ar": "فندق الكرمل",
+      "en": "Carmel Hotel"
+    },
+    "description": {
+      "ar": "فندق في حي الماصيون برام الله.",
+      "en": "Hotel in the Al-Masyoun area of Ramallah."
+    },
+    "category": "hotel",
+    "address": "Al-Masyoun, Ramallah, Palestine",
+    "location": {
+      "latitude": 31.89683,
+      "longitude": 35.19992
+    },
+    "stars": 5,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "wifi",
+      "parking",
+      "restaurant",
+      "spa"
+    ],
+    "phone": "+97022972222",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://tourism.ps/ramallah-hotels-table/",
+      "https://visitpalestine.ps/destinations/ramallah-2/where-to-stay-ramallah/",
+      "https://www.palestinehotels.org/hotels",
+      "https://ps.geoview.info/alkrml%2C5309997323n"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_004",
+    "name": {
+      "ar": "فندق ميلينيوم",
+      "en": "Millennium Palestine Ramallah Hotel"
+    },
+    "description": {
+      "ar": "فندق في الماصيون يضم مرافق للمؤتمرات ومسبحاً.",
+      "en": "Hotel in Al-Masyoun with conference facilities and a swimming pool."
+    },
+    "category": "hotel",
+    "address": "Al-Masyoun, Ramallah, Palestine",
+    "location": {
+      "latitude": 31.89528,
+      "longitude": 35.20472
+    },
+    "stars": 5,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "restaurant",
+      "swimming_pool",
+      "gym",
+      "conference_facilities"
+    ],
+    "phone": "+97022985888",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://tourism.ps/ramallah-hotels-table/",
+      "https://visitpalestine.ps/destinations/ramallah-2/where-to-stay-ramallah/",
+      "https://en.wikipedia.org/wiki/Millennium_Palestine_Ramallah_Hotel"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_005",
+    "name": {
+      "ar": "فندق ألكسندر",
+      "en": "Alexander Hotel"
+    },
+    "description": {
+      "ar": "فندق في شارع المهد وسط بيت لحم.",
+      "en": "Hotel on Manger Street in central Bethlehem."
+    },
+    "category": "hotel",
+    "address": "Manger Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": null,
+      "longitude": null
+    },
+    "stars": 3,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "wifi",
+      "parking",
+      "restaurant",
+      "airport_shuttle"
+    ],
+    "phone": "+97022770780",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://visitpalestine.ps/destinations/bethlehem-landing-page-2/where-to-stay-bethlehem/",
+      "https://www.palestinehotels.org/hotels"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_006",
+    "name": {
+      "ar": "فندق أمباسادور سيتي",
+      "en": "Ambassador City Hotel"
+    },
+    "description": {
+      "ar": "فندق في شارع النجمة التاريخي ببيت لحم.",
+      "en": "Hotel on historic Star Street in Bethlehem."
+    },
+    "category": "hotel",
+    "address": "Star Street, Bethlehem, Palestine",
+    "location": {
+      "latitude": 31.709572,
+      "longitude": 35.204514
+    },
+    "stars": 4,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "wifi",
+      "parking",
+      "airport_shuttle",
+      "family_rooms"
+    ],
+    "phone": "+97022756400",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://visitpalestine.ps/destinations/bethlehem-landing-page-2/where-to-stay-bethlehem/",
+      "https://www.palestinehotels.org/hotels",
+      "https://www.travelmyth.co.uk/Bethlehem/Hotels/Ambassador-City-Hotel-Bethlehem_tmid374431"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_007",
+    "name": {
+      "ar": "فندق الواحة",
+      "en": "Oasis Hotel Jericho"
+    },
+    "description": {
+      "ar": "فندق على طريق أريحا–القدس داخل أريحا.",
+      "en": "Hotel on the Jericho–Jerusalem road in Jericho."
+    },
+    "category": "hotel",
+    "address": "Jericho–Jerusalem Road, Jericho, Palestine",
+    "location": {
+      "latitude": 31.83301,
+      "longitude": 35.44786
+    },
+    "stars": null,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [],
+    "phone": "+97022311200",
+    "website": "https://oasis-jericho.ps/contacts",
+    "imageUrl": null,
+    "sources": [
+      "https://oasis-jericho.ps/contacts",
+      "https://palestinian-territory.worldplaces.me/view-place/53743682-oasis-hotel-jericho.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_008",
+    "name": {
+      "ar": "قرية أريحا السياحية",
+      "en": "Jericho Resort Village"
+    },
+    "description": {
+      "ar": "منتجع قرب قصر هشام يضم مسبحاً وملاعب.",
+      "en": "Resort near Hisham Palace with pools and sport facilities."
+    },
+    "category": "resort",
+    "address": "Bisan Street, near Hisham Palace, Jericho, Palestine",
+    "location": {
+      "latitude": 31.85607,
+      "longitude": 35.45978
+    },
+    "stars": null,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "swimming_pool",
+      "children_pool",
+      "playground",
+      "sports_courts"
+    ],
+    "phone": "+97022321255",
+    "website": "https://jerichoresorts.com/",
+    "imageUrl": null,
+    "sources": [
+      "https://jerichoresorts.com/contact-us/",
+      "https://jerichoresorts.com/about-jericho-resorts-village/",
+      "https://palestinian-territory.worldplaces.me/places-in-jericho/25920613-jericho-resort-village.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_009",
+    "name": {
+      "ar": "فندق أبو مازن",
+      "en": "Abu Mazen Hotel"
+    },
+    "description": {
+      "ar": "فندق في حي نمرة بالخليل.",
+      "en": "Hotel in the Nimra area of Hebron."
+    },
+    "category": "hotel",
+    "address": "Nimra Street, Hebron, Palestine",
+    "location": {
+      "latitude": 31.546403,
+      "longitude": 35.104371
+    },
+    "stars": 3,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "wifi",
+      "parking",
+      "restaurant",
+      "gym"
+    ],
+    "phone": "+97022211114",
+    "website": "https://abumazengroup.ps/web/en/about-the-founder/",
+    "imageUrl": null,
+    "sources": [
+      "https://tourism.ps/hebron-hotels-table/",
+      "https://www.palestinehotels.org/hotels",
+      "https://abumazengroup.ps/web/en/about-the-founder/",
+      "https://www.hotelprio.com/en/hotel/palestine-ps/1402640-abu-mazen-hotel-hebron/",
+      "https://palestinian-territory.worldplaces.me/hotels-in-hebron/25935326---abu-mazen-hotel-.html"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  },
+  {
+    "id": "hotel_010",
+    "name": {
+      "ar": "كوين بلازا",
+      "en": "Queen Plaza Hotel"
+    },
+    "description": {
+      "ar": "فندق في شارع عين سارة بمدينة الخليل.",
+      "en": "Hotel on Ain Sara Street in Hebron."
+    },
+    "category": "hotel",
+    "address": "Ain Sara Street, Hebron, Palestine",
+    "location": {
+      "latitude": 31.543309,
+      "longitude": 35.099315
+    },
+    "stars": 4,
+    "pricePerNight": {
+      "min": null,
+      "max": null,
+      "currency": "ILS"
+    },
+    "amenities": [
+      "wifi",
+      "parking",
+      "restaurant",
+      "family_rooms"
+    ],
+    "phone": "+97022223222",
+    "website": null,
+    "imageUrl": null,
+    "sources": [
+      "https://tourism.ps/hebron-hotels-table/",
+      "https://palestinian-territory.worldplaces.me/hotels-in-hebron/25946081-queen-plaza-hotel.html",
+      "https://www.travelmyth.co.uk/Hebron-Hebron/Hotels/Queen-Plaza-Hotel_tmid1231415"
+    ],
+    "lastVerified": "2026-12-27",
+    "verified": true
+  }
+]

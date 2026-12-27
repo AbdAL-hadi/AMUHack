@@ -1,17 +1,17 @@
 # QudsPath
 
-QudsPath is a mobile-first Jerusalem travel companion built with React, TypeScript, Vite, React Router, Leaflet, OpenStreetMap, Three.js, and Lucide. It runs as a frontend demo without credentials. English and Arabic use the same routes and support LTR and RTL layouts.
+QudsPath is a mobile-first Jerusalem travel companion built with React, TypeScript, Vite, React Router, Leaflet, OpenStreetMap, Three.js, and Lucide. The 390px app supports English, Arabic, LTR, and RTL.
 
 ## Run locally
 
-Requires Node.js 20.19+ or 22.12+.
+Use Node.js 22.12+ or 24.x for the frontend and backend.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. On Windows with a restrictive PowerShell execution policy, use `npm.cmd`. For a production build, run `npm run build`. A deployed static host must serve `index.html` for application routes.
+Start the API separately using the [backend setup](server/README.md). Vite forwards `/api` to `http://127.0.0.1:3001` by default. Open the local URL printed by Vite. On Windows with a restrictive PowerShell execution policy, use `npm.cmd`. For a production build, run `npm run build`. A deployed static host must serve `index.html` for application routes and forward `/api`, or set a separate API origin at build time.
 
 ## Demo walkthrough
 
@@ -26,22 +26,20 @@ The demo planner uses the submitted constraints and catalog data to calculate st
 
 Demo profile, journey, feed, event, and management records are stored in the current browser. The demo login is a local profile selector. It has no password storage or identity verification. Guide and admin edits exercise their own local workflows. Admin records form a staging workspace and do not publish to the public demo catalog.
 
-## Backend contract
+## Phase 1 backend integration
 
-Copy `.env.example` to `.env.local` and set `VITE_API_URL` to the backend base URL. Build-time variables affect the client bundle, so do not put private keys in any `VITE_*` variable. The frontend expects a backend session cookie and sends requests with credentials. The backend must handle authorization for data and actions, session management, input validation, upload safety, rate limits and the relevant CORS or same-origin configuration.
+The frontend uses `/api` on the same origin by default. Set `QUDSPATH_API_PROXY_TARGET` in a local Vite environment file to change the development proxy target. For a separate API deployment, set `VITE_API_URL` to its origin or full API base and set the backend’s `CORS_ORIGIN` to the frontend origin. Set `VITE_API_URL=` explicitly to use the offline demo. Keep private keys and database credentials in server-only configuration.
 
-The typed contract lives in `src/lib/types.ts` and `src/lib/api.ts`. The service methods cover these endpoint groups.
-
-| Domain | Endpoints |
+| Screens | Read endpoints |
 | --- | --- |
-| Account | `/auth/session`, `/auth/login`, `/auth/register`, `/auth/profile`, `/auth/logout` |
-| Places and plans | `/places`, `/places/saved`, `/journeys`, `/journeys/:id`, `/trips/plan`, `/trips/:id`, `/routes/walking` |
-| AI | `/ai/plan`, `/ai/replan`, `/ai/chat`, `/ai/vision`, `/ai/pricing`, `/translation` |
-| Voice | `/voice/session`, `/voice/session/:id` |
-| Discovery | `/passport`, `/feed`, `/feed/:id`, `/events`, `/events/saved`, `/events/rsvp`, `/communities`, `/stories` |
-| Management | `/guide/tours`, `/guide/tours/:id`, `/admin/:collection`, `/admin/:collection/:id` |
+| Home, Explore, map, place details, and Jerusalem route inputs | `/api/places`, `/api/places/:id` |
+| Palestine tourism and reference price catalog | `/api/catalog/hotels`, `/api/catalog/restaurants`, `/api/catalog/local-shops`, `/api/catalog/fair-prices` |
+| Home events, event list and details, and map event pins | `/api/events`, `/api/events/:id` |
+| Public directories and event communities | `/api/communities`, `/api/guides` |
 
-The day planner receives the whole preference object, including start/end, dates, times, money, interests, and accessibility. Coordinates use `[latitude, longitude]`. Scanner requests are multipart forms with an `image` file. Voice session creation returns a session ID and a WebSocket signaling URL. The browser sends a JSON start message with language and recorder MIME type, followed by binary audio chunks. The service can return JSON messages with `phase`, `role`, `text`, a proposed change or plan, and optional data-URL audio. Changes stay in review until the user applies them.
+The client is in `src/lib/http.ts` and the wire adapters are in `src/lib/discovery.ts`. The walking planner uses eligible Jerusalem locations from `/api/places`. The Palestine tourism catalog has its own pages and does not supply walking stops. The UI displays available sources, verification dates, and confidence. Missing hours, prices, and coordinates remain unknown.
+
+Account and role demos, saved places and events, stored journeys and trips, guide/admin editing, feed posting, and passport progress remain browser-local. Itinerary calculations, scanner samples, assistant text, and phrase translation still use local logic. Live voice, free-form translation, uploaded-image analysis, and turn-by-turn routing are outside this read integration.
 
 For the optional 3D viewer, configure a verified GLB/glTF URL in `VITE_TOUR_MODEL_URL`. Name model nodes `hotspot-<placeId>`, or supply `VITE_TOUR_HOTSPOTS_URL` pointing to JSON entries shaped as `{ "placeId": "dome", "x": 0, "y": 0, "z": 0 }` in model-world coordinates. The viewer loads only when the 3D page is opened with a configured asset.
 

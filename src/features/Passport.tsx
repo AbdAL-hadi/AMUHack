@@ -11,7 +11,9 @@ export default function Passport() {
   const app = useApp()
   const data = useResource(api.passport.list)
   const passport = data.value
-  const visited = app.places.filter(place => passport?.places.includes(place.id))
+  const published = new Map(app.places.map(place => [place.id,place]))
+  const snapshots = new Map(app.journeys.flatMap(journey => journey.plan.stops).map(place => [place.id,place]))
+  const visited = (passport?.places ?? []).flatMap(id => published.get(id) ?? snapshots.get(id) ?? [])
   const cultural = visited.filter(place => place.categories.some(theme => ['history','islamic','christian','culture'].includes(theme))).length
   const markets = visited.filter(place => place.categories.includes('markets')).length
   const localStops = visited.filter(place => place.categories.includes('markets') || place.categories.includes('food')).length
@@ -28,7 +30,9 @@ export default function Passport() {
         <div className="actions"><span>{visited.length} {t('destination stamps','أختام للوجهات')}</span><span>{passport?.journeys.length ?? 0} {t('journey badges','شارات للرحلات')}</span></div>
       </section>
       <section className="stack"><h2>{t('Collected stamps','الأختام المكتسبة')}</h2>
-        {visited.length ? <div className="theme-grid">{visited.map(place => <Link className="stamp-card" to={'/places/' + place.id} key={place.id}><Stamp size={30}/><strong>{t(place.name)}</strong></Link>)}</div> :
+        {visited.length ? <div className="theme-grid">{visited.map(place => published.has(place.id) ?
+          <Link className="stamp-card" to={'/places/' + place.id} key={place.id}><Stamp size={30}/><strong>{t(place.name)}</strong></Link> :
+          <div className="stamp-card" key={place.id}><Stamp size={30}/><strong>{t(place.name)}</strong></div>)}</div> :
         <EmptyState title={['Your first stamp awaits','ختمك الأول بانتظارك']}><Link className="button outline" to="/journeys">{t('Open my journeys','افتح رحلاتي')}</Link></EmptyState>}
         {!!passport?.journeys.length && <div className="theme-grid">{passport.journeys.map(id => {
           const journey = app.journeys.find(item => item.id === id)

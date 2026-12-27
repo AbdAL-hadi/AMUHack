@@ -20,6 +20,8 @@ const VirtualTour = lazy(() => import('./features/VirtualTour'))
 const CommunityFeed = lazy(() => import('./features/CommunityFeed'))
 const Stories = lazy(() => import('./features/Stories'))
 const Events = lazy(() => import('./features/Events'))
+const TourismCatalog = lazy(() => import('./features/TourismCatalog'))
+const CommunityDirectory = lazy(() => import('./features/CommunityDirectory'))
 const Passport = lazy(() => import('./features/Passport'))
 const Profile = lazy(() => import('./features/Profile'))
 const Guide = lazy(() => import('./features/Guide'))
@@ -50,6 +52,9 @@ function App() {
     <Route path="feed" element={<CommunityFeed/>}/>
     <Route path="events" element={<Events/>}/>
     <Route path="events/:id" element={<Events/>}/>
+    <Route path="catalog/:kind?" element={<TourismCatalog/>}/>
+    <Route path="communities" element={<CommunityDirectory key="communities"/>}/>
+    <Route path="guides" element={<CommunityDirectory guides key="guides"/>}/>
     <Route path="stories" element={<Stories/>}/>
     <Route path="stories/:id" element={<Stories/>}/>
     <Route path="passport" element={<Passport/>}/>

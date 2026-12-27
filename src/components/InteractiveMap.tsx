@@ -4,15 +4,16 @@ import 'leaflet/dist/leaflet.css'
 import { LocateFixed } from 'lucide-react'
 import { center } from '../lib/catalog'
 import { useLanguage } from '../lib/i18n'
-import type { Place, Point } from '../lib/types'
+import type { DiscoveredPlace, EventItem, Point } from '../lib/types'
 
 interface MapProps {
-  places?:Place[]; route?:Point[]; user?:Point; picked?:Point; selected?:string
-  onSelect?:(place:Place) => void; onPick?:(point:Point) => void; onLocate?:() => void
+  places?:DiscoveredPlace[]; route?:Point[]; user?:Point; picked?:Point; selected?:string
+  onSelect?:(place:DiscoveredPlace) => void; onPick?:(point:Point) => void; onLocate?:() => void
+  events?:EventItem[]; onEventSelect?:(event:EventItem)=>void
   numbered?:boolean; illustrative?:boolean; height?:number
 }
 const tiles = import.meta.env.VITE_MAP_TILES || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-export default function InteractiveMap({ places=[],route=[],user,picked,selected,onSelect,onPick,onLocate,numbered,illustrative,height=360 }: MapProps) {
+export default function InteractiveMap({ places=[],events=[],route=[],user,picked,selected,onSelect,onEventSelect,onPick,onLocate,numbered,illustrative,height=360 }: MapProps) {
   const { t } = useLanguage()
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
@@ -32,7 +33,9 @@ export default function InteractiveMap({ places=[],route=[],user,picked,selected
     observer.observe(container.current)
     return () => { observer.disconnect(); instance.remove(); map.current = null; overlay.current = null }
   },[])
-  const scope = JSON.stringify(route.length ? route : places.map(place => place.point))
+  const pins = places.filter(place => place.point && place.mapVisible !== false)
+  const mapPoints = [...pins.map(place => place.point),...events.flatMap(event => event.point ? [event.point] : [])]
+  const scope = JSON.stringify(route.length ? route : mapPoints.length ? mapPoints : picked && !onPick ? [picked] : [])
   useEffect(() => {
     const points = JSON.parse(scope) as Point[]
     if (points.length > 1) map.current?.fitBounds(L.latLngBounds(points),{ padding:[34,34],maxZoom:16,animate:false })
@@ -43,7 +46,8 @@ export default function InteractiveMap({ places=[],route=[],user,picked,selected
     if (!group) return
     group.clearLayers()
     if (route.length > 1) L.polyline(route,{ color:'#b17a32', weight:4, dashArray:illustrative ? '6 9' : undefined }).addTo(group)
-    places.forEach((place,index) => {
+    pins.forEach((place,index) => {
+      if (!place.point) return
       const label = document.createElement('span')
       label.className = 'map-pin' + (selected === place.id ? ' is-selected' : '')
       label.textContent = numbered ? String(index+1) : '•'
@@ -53,12 +57,20 @@ export default function InteractiveMap({ places=[],route=[],user,picked,selected
       marker.bindTooltip(tooltip,{ direction:'top',offset:[0,-15] }).addTo(group)
       if (onSelect) marker.on('click',() => onSelect(place))
     })
+    for (const event of events) {
+      if (!event.point) continue
+      const title = document.createElement('span')
+      title.textContent = t(event.title)
+      const marker = L.circleMarker(event.point,{ radius:9,fillColor:'#9a6834',color:'#fff',weight:2,fillOpacity:1 }).addTo(group)
+      marker.bindTooltip(title)
+      if (onEventSelect) marker.on('click',() => onEventSelect(event))
+    }
     if (user) L.circleMarker(user,{ radius:8,fillColor:'#2867c7',color:'#fff',weight:3,fillOpacity:1 }).addTo(group)
     if (picked) L.circleMarker(picked,{ radius:9,fillColor:'#b88a44',color:'#fff',weight:3,fillOpacity:1 }).addTo(group)
-  },[places,route,user,picked,selected,onSelect,numbered,illustrative,t])
+  },[places,events,route,user,picked,selected,onSelect,onEventSelect,numbered,illustrative,t])
   useEffect(() => { if (user && onLocate) map.current?.setView(user,16,{ animate:false }) },[user])
   return <div className="map-frame" style={{ '--map-height':height + 'px' } as React.CSSProperties}>
-    <div ref={container} className="map-canvas" aria-label={t('Interactive map of Jerusalem','خريطة تفاعلية للقدس')}/>
+    <div ref={container} className="map-canvas" aria-label={t('Interactive map','خريطة تفاعلية')}/>
     <button type="button" className="map-locate icon-button" aria-label={t('Recenter map','توسيط الخريطة')} onClick={() => {
       if (onLocate) onLocate()
       if (user || !onLocate) map.current?.setView(user ?? picked ?? center,16,{ animate:false })

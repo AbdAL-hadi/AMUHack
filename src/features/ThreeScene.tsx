@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Expand,Footprints,Minimize2,Orbit,RotateCcw } from 'lucide-react'
 import { useLanguage } from '../lib/i18n'
-import type { Place } from '../lib/types'
+import type { DiscoveredPlace } from '../lib/types'
 import { ErrorState,LoadingState } from '../components/ui'
 
 type Hotspot = { placeId:string; x:number; y:number; z:number }
@@ -17,7 +17,7 @@ const directions = [
   ['ArrowRight','Move right','تحرّك يميناً',ArrowRight],
 ] as const
 
-export default function ThreeScene({ model,places,selected,setSelected }: { model:string; places:Place[]; selected:string; setSelected:(id:string)=>void }) {
+export default function ThreeScene({ model,places,selected,setSelected }: { model:string; places:DiscoveredPlace[]; selected:string; setSelected:(id:string)=>void }) {
   const { t } = useLanguage()
   const host = useRef<HTMLDivElement>(null)
   const expandButton = useRef<HTMLButtonElement>(null)

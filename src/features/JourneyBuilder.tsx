@@ -2,12 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, LocateFixed, MapPin, Sparkles } from 'lucide-react'
 import { api,demo } from '../lib/api'
-import { categories, curated } from '../lib/catalog'
+import { categories, curated, curatedStops } from '../lib/catalog'
 import { defaults, makePlan } from '../lib/planner'
+import { liveDiscovery } from '../lib/http'
 import { useApp, useAction, useLocationFix } from '../lib/state'
 import { useLanguage } from '../lib/i18n'
-import type { Category, Journey, Local, Place, Plan, Preferences } from '../lib/types'
-import { DemoTag, ErrorState, LoadingState, PageHeading, PlanStats, scrollAppToTop } from '../components/ui'
+import type { Category, DiscoveredPlace, Journey, Local, Place, Plan, Preferences } from '../lib/types'
+import { DemoTag, EmptyState, ErrorState, LoadingState, PageHeading, PlanStats, scrollAppToTop } from '../components/ui'
 import MapView from '../components/MapView'
 
 export function InterestPicker({ values, onChange }: { values:Category[]; onChange:(values:Category[])=>void }) {
@@ -16,12 +17,12 @@ export function InterestPicker({ values, onChange }: { values:Category[]; onChan
     <button type="button" className={'chip ' + (values.includes(key) ? 'selected':'')} aria-pressed={values.includes(key)} key={key}
       onClick={() => onChange(values.includes(key) ? values.filter(value => value !== key) : [...values,key])}>{t(categories[key])}</button>)}</div>
 }
-export function PlaceOptions({ places }: { places:Place[] }) {
+export function PlaceOptions({ places }: { places:DiscoveredPlace[] }) {
   const { t } = useLanguage()
   return <>{places.map(place => <option key={place.id} value={place.id}>{t(place.name)}</option>)}</>
 }
-export function accessLabel(place:Place):Local {
-  return place.access === 'step-free' ? ['Step-free in demo data','دون درجات وفق البيانات التجريبية'] :
+export function accessLabel(place:DiscoveredPlace):Local {
+  return place.access === 'step-free' ? place.backendId ? ['Step-free access','دون درجات'] : ['Step-free in demo data','دون درجات وفق البيانات التجريبية'] :
     place.access === 'uneven' ? ['Uneven surfaces or steps','أسطح غير مستوية أو درجات'] : ['Accessibility unverified','إمكانية الوصول غير مؤكدة']
 }
 export function StopList({ stops, preferences }: { stops: Place[]; preferences?:Preferences }) {
@@ -42,11 +43,17 @@ export default function JourneyBuilder() {
   const app = useApp()
   const existing = app.journeys.find(journey => journey.id === id)
   const curatedItem = curated.find(item => item.id === curatedId)
+  if (app.catalogLoading) return <LoadingState/>
+  if (app.catalogError) return <div className="container page"><ErrorState message={app.catalogError} retry={app.reloadCatalog}/></div>
+  if (!app.walkingPlaces.some(place => !place.categories.includes('hotel'))) {
+    return <div className="container page"><EmptyState title={['No Jerusalem walking stops are available','لا توجد محطات مشي متاحة في القدس']}/></div>
+  }
   if ((id || curatedId) && app.loading) return <LoadingState/>
   if ((id && !existing) || (curatedId && !curatedItem)) return <div className="container page"><ErrorState message={app.error || t('Journey unavailable.','الرحلة غير متاحة.')} retry={app.retry}/></div>
   const origin = query.get('from')
-  const initial = existing?.preferences ?? { ...defaults(), language:lang, ...(origin ? { startId:origin } : {}),
-    ...(curatedItem ? { interests:[curatedItem.theme],startId:curatedItem.stops[0] } : {}) }
+  const start = app.walkingPlaces.find(place => place.id === (origin ?? 'gate')) ?? app.walkingPlaces.find(place => !place.categories.includes('hotel'))!
+  const initial = existing?.preferences ?? { ...defaults(), language:lang,startId:start.id,
+    ...(curatedItem ? { interests:[curatedItem.theme],startId:curatedStops(curatedItem,app.walkingPlaces,liveDiscovery)[0]?.id ?? start.id } : {}) }
   return <Wizard key={id ?? curatedId ?? origin ?? 'new'} initial={initial} existing={existing} curatedItem={curatedItem}/>
 }
 
@@ -59,20 +66,20 @@ function Wizard({ initial,existing,curatedItem }: { initial:Preferences; existin
   const [form,setForm] = useState(initial)
   const [step,setStep] = useState(0)
   const [result,setResult] = useState<Plan>()
-  const available = app.places.filter(place => !place.categories.includes('hotel'))
+  const available = app.walkingPlaces.filter(place => !place.categories.includes('hotel'))
   const [journeyId] = useState(() => existing?.id ?? crypto.randomUUID())
   const [alternate,setAlternate] = useState(false)
   useEffect(() => {
-    if (curatedItem && app.places.length) {
-      const stops = curatedItem.stops.flatMap(id => app.places.find(place => place.id === id) ?? [])
+    if (curatedItem) {
+      const stops = curatedStops(curatedItem,app.walkingPlaces,liveDiscovery)
       if (stops.length) setResult(makePlan(stops,initial,curatedItem.description))
     }
-  },[curatedItem,app.places])
+  },[curatedItem,app.walkingPlaces])
   useEffect(() => { if (gps.point) setForm(value => ({ ...value,startPoint:gps.point })) },[gps.point])
   const set = <K extends keyof Preferences>(key:K,value:Preferences[K]) => setForm(current => ({ ...current,[key]:value }))
   const title:Local = existing?.title ?? curatedItem?.title ?? ['Your Jerusalem day','يومك في القدس']
   async function generate(isAlternate = false) {
-    await action.run(() => api.ai.plan(form,isAlternate),plan => { setResult(plan); setAlternate(isAlternate); scrollAppToTop() })
+    await action.run(() => api.ai.plan(form,isAlternate,app.walkingPlaces),plan => { setResult(plan); setAlternate(isAlternate); scrollAppToTop() })
   }
   function next(event:FormEvent) {
     event.preventDefault()

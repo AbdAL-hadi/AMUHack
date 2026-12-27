@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowUpRight, Bookmark, ChevronRight, Clock3, Compass, Footprints, LoaderCircle, MapPin, Play, X } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, Bookmark, ChevronRight, Clock3, Compass, Footprints, Landmark, LoaderCircle, MapPin, Play, X } from 'lucide-react'
 import { useLanguage } from '../lib/i18n'
 import { categories } from '../lib/catalog'
 import { useAction, useApp } from '../lib/state'
-import type { Journey, Local, Place, Plan } from '../lib/types'
+import type { DiscoveredPlace, Journey, Local, Plan, SourceLink } from '../lib/types'
 
 export function scrollAppToTop() {
   document.getElementById('app-scroll')?.scrollTo(0,0)
@@ -56,17 +56,32 @@ export function DemoTag() {
   return <span className="demo-tag">{t('Demo mode','وضع تجريبي')}</span>
 }
 
-export function PlaceCard({ place }: { place:Place }) {
+export function SourceLinks({ sources }: { sources:SourceLink[] }) {
+  const { t } = useLanguage()
+  if (!sources.length) return null
+  return <div className="stack source-list">
+    <strong>{t('Sources','المصادر')}</strong>
+    <ul>{sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="text-link">
+      {source.title || new URL(source.url).hostname}<ArrowUpRight size={14}/></a>{source.note && <p>{source.note}</p>}</li>)}</ul>
+  </div>
+}
+
+export function PlaceCard({ place }: { place:DiscoveredPlace }) {
   const { t } = useLanguage()
   const app = useApp()
   const action = useAction()
   const saved = app.saved.includes(place.id)
   return <article className="photo-card">
-    <Link className="card-photo" to={'/places/' + place.id}><img src={place.photo} alt={t(place.name)} loading="lazy"/><span className="photo-label">{t(categories[place.categories[0]])}</span></Link>
+    <Link className="card-photo" to={'/places/' + place.id} aria-label={t(place.name)}>
+      {place.photo ? <img src={place.photo} alt="" loading="lazy"/> : <div className="place-photo-placeholder"><Landmark size={34}/></div>}
+      {place.categories[0] && <span className="photo-label">{t(categories[place.categories[0]])}</span>}
+    </Link>
     <button className={'bookmark ' + (saved ? 'saved' : '')} aria-label={saved ? t('Remove saved place','إزالة المكان المحفوظ') : t('Save place','حفظ المكان')}
       aria-pressed={saved} disabled={action.busy} onClick={() => void action.run(() => app.savePlace(place.id), () => app.notify(saved ? t('Place removed','أزيل المكان') : t('Place saved','حُفظ المكان')))}><Bookmark size={17}/></button>
     <div className="card-body"><Link to={'/places/' + place.id}><h3>{t(place.name)}</h3></Link>
-      <p className="location"><MapPin size={14}/>{t(place.neighborhood)}</p>{action.error && <ErrorState message={action.error}/>}</div>
+      {t(place.neighborhood) && <p className="location"><MapPin size={14}/>{t(place.neighborhood)}</p>}
+      {place.dataMode === 'demo' && <span className="mini-label">{t('Demo listing','مكان تجريبي')}</span>}
+      {action.error && <ErrorState message={action.error}/>}</div>
   </article>
 }
 
@@ -87,7 +102,10 @@ export function PlanStats({ plan }: { plan:Plan }) {
   return <div className="stats">
     <div><span>{t('Est. duration','المدة التقديرية')}</span><strong>{plan.minutes} {t('min','دقيقة')}</strong></div>
     <div><span>{t('Est. distance','المسافة التقديرية')}</span><strong>{plan.km} {t('km','كم')}</strong></div>
-    <div><span>{t('Known est. cost','التكلفة التقديرية المعروفة')}</span><strong>{plan.cost} {t('NIS','شيكل')}</strong></div>
+    <div><span>{t('Known est. cost','التكلفة التقديرية المعروفة')}</span>
+      <strong>{plan.unknownCosts > 0 && plan.cost === 0 ? t('Unavailable','غير متاحة') : plan.cost + ' ' + t('NIS','شيكل')}</strong>
+      {plan.unknownCosts > 0 && <span>{plan.unknownCosts} {t('unpriced stops','محطات بلا سعر')}</span>}
+    </div>
   </div>
 }
 

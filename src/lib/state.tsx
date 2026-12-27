@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, demo } from './api'
-import type { Journey, Place, Point, Profile, Trip, VoiceContext } from './types'
+import { isWalkingPlace } from './planner'
+import type { DiscoveredPlace, Journey, Place, Point, Profile, Trip, VoiceContext } from './types'
 
 export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
@@ -40,7 +41,7 @@ export function useAction() {
 }
 
 interface AppState {
-  places: Place[]; catalogLoading: boolean; catalogError:string; reloadCatalog: () => void
+  places: DiscoveredPlace[]; walkingPlaces:Place[]; catalogLoading: boolean; catalogError:string; reloadCatalog: () => void
   journeys: Journey[]; trips: Trip[]; active?: Journey; loading: boolean; error: string; retry: () => void
   profile: Profile | null; accountLoading:boolean; setProfile: (profile: Profile | null) => void
   saved: string[]; savePlace: (id: string) => Promise<void>
@@ -57,6 +58,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [location,setLocation] = useState<Point>()
   const [toast,notify] = useState('')
   const catalog = useResource(api.places.list)
+  const walkingPlaces = useMemo(() => (catalog.value ?? []).filter(isWalkingPlace),[catalog.value])
   useEffect(() => {
     let relevant = true
     api.auth.session().then(session => { if (relevant) setProfile(session?.profile ?? null) }).catch(() => undefined)
@@ -99,7 +101,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const ids = await api.places.save(id,!saved.includes(id))
     savedPlaces.setValue({ ids,identity })
   }
-  return <State.Provider value={{ places:catalog.value ?? [], catalogLoading:catalog.loading, catalogError:catalog.error,
+  return <State.Provider value={{ places:catalog.value ?? [], walkingPlaces, catalogLoading:catalog.loading, catalogError:catalog.error,
     reloadCatalog:catalog.retry, journeys,trips,active,loading:accountLoading || library.loading, error:library.error, retry:library.retry, profile,accountLoading,setProfile,
     saved,savePlace,saveJourney,saveTrip,assistant,setAssistant,location,setLocation,toast,notify }}>
     {children}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CalendarDays, Sparkles } from 'lucide-react'
 import { api,demo } from '../lib/api'
+import { liveDiscovery } from '../lib/http'
 import { categories,dateOffset } from '../lib/catalog'
 import { useLanguage } from '../lib/i18n'
 import { useAction,useApp } from '../lib/state'
@@ -31,20 +32,24 @@ function TripForm({ existing }: { existing?:Trip }) {
   const [trip,setTrip] = useState(existing)
   const [open,setOpen] = useState<number>()
   function set<K extends keyof TripInput>(key:K,value:TripInput[K]) { setInput(state => ({ ...state,[key]:value })) }
-  const total = trip ? trip.costs.stay + trip.costs.dining + trip.costs.attractions : 0
+  const total = trip ? (trip.costs.stay ?? 0) + (trip.costs.dining ?? 0) + trip.costs.attractions : 0
+  const incomplete = trip && (trip.costs.stay === null || trip.costs.dining === null || trip.days.some(day => day.plan.unknownCosts))
   return <div className="container page stack">
     <PageHeading title={['Plan your stay','خطّط لإقامتك']} description={['Organize up to ten days of sightseeing, local food and time to rest.','نظّم ما يصل إلى عشرة أيام من الزيارات والطعام المحلي والاستراحة.']} action={demo && <DemoTag/>}/>
     {action.error && <ErrorState message={action.error}/>}
+    {!existing && app.catalogError && <ErrorState message={app.catalogError} retry={app.reloadCatalog}/>}
     {trip ? <div className="stack">
       <div className="split-layout">
         <section className="panel stack"><h2>{t('Accommodation and dining','الإقامة والطعام')}</h2>
-          <Link to={'/places/' + trip.hotel.id}><strong>{t(trip.hotel.name)}</strong></Link>
-          <p>{trip.hotel.cost} {t('NIS per night, estimated','شيكل لليلة، تقديري')}</p>
-          {trip.dining.map(place => <p key={place.id}><Link to={'/places/' + place.id}>{t(place.name)}</Link> · {place.cost} {t('NIS estimated','شيكل تقديري')}</p>)}
+          {trip.hotel ? <><Link to={'/places/' + trip.hotel.id}><strong>{t(trip.hotel.name)}</strong></Link>
+          <p>{trip.hotel.cost === null ? t('Nightly price unavailable','سعر الليلة غير متاح') : trip.hotel.cost + ' ' + t('NIS per night, estimated','شيكل لليلة، تقديري')}</p></> : <p>{t('No Jerusalem accommodation is listed.','لا توجد أماكن إقامة مدرجة في القدس.')}</p>}
+          {trip.dining.length ? trip.dining.map(place => <p key={place.id}><Link to={'/places/' + place.id}>{t(place.name)}</Link> · {trip.costs.dining === null || place.cost === null ? t('Meal price unavailable','سعر الوجبة غير متاح') : place.cost + ' ' + t('NIS estimated','شيكل تقديري')}</p>) :
+            <p>{t('No Jerusalem dining options are listed.','لا توجد خيارات طعام مدرجة في القدس.')}</p>}
         </section>
-        <section className="panel stack"><h2>{t('Estimated budget','الميزانية التقديرية')}</h2><strong className="big-number">{total} {t('NIS','شيكل')}</strong>
-          <div className="meta"><span>{t('Stay','الإقامة')} {trip.costs.stay}</span><span>{t('Dining','الطعام')} {trip.costs.dining}</span><span>{t('Attractions','المعالم')} {trip.costs.attractions}</span></div>
-          <p className="notice">{total > trip.input.budget ? t('This estimate exceeds your budget.','هذا التقدير يتجاوز ميزانيتك.') : t('Some attraction prices may be unverified.','قد تكون بعض أسعار المعالم غير مؤكدة.')}</p>
+        <section className="panel stack"><h2>{incomplete ? t('Known cost estimate','تقدير التكاليف المعروفة') : t('Estimated budget','الميزانية التقديرية')}</h2><strong className="big-number">{incomplete && !total ? t('Unavailable','غير متاح') : total + ' ' + t('NIS','شيكل')}</strong>
+          <div className="meta"><span>{t('Stay','الإقامة')} {trip.costs.stay ?? t('Unknown','غير معروفة')}</span><span>{t('Dining','الطعام')} {trip.costs.dining ?? t('Unknown','غير معروف')}</span><span>{t('Known attraction costs','تكاليف المعالم المعروفة')} {trip.costs.attractions} {t('NIS','شيكل')}</span></div>
+          {total > trip.input.budget && <p className="notice">{t('This estimate exceeds your budget.','هذا التقدير يتجاوز ميزانيتك.')}</p>}
+          {incomplete && <p className="notice">{t('Confirm missing prices before budgeting for your trip.','تحقّق من الأسعار الناقصة قبل وضع ميزانية رحلتك.')}</p>}
         </section>
       </div>
       <div className="actions"><button className="button primary" disabled={action.busy} onClick={() => void action.run(() => app.saveTrip(trip),result => { app.notify(t('Trip saved','حُفظت الإقامة')); navigate('/trips/' + result.id) })}>{t('Save trip','احفظ الإقامة')}</button>
@@ -61,7 +66,7 @@ function TripForm({ existing }: { existing?:Trip }) {
     </div> : action.busy ? <LoadingState label={t('Planning your stay…','جارٍ التخطيط لإقامتك…')}/> :
       <form className="panel form-panel stack" onSubmit={event => {
         event.preventDefault()
-        void action.run(() => api.trips.plan(input),result => { setTrip(existing ? { ...result,id:existing.id } : result); scrollAppToTop() })
+        void action.run(() => api.trips.plan(input,liveDiscovery ? app.places : undefined),result => { setTrip(existing ? { ...result,id:existing.id } : result); scrollAppToTop() })
       }}>
         <div className="form-grid"><label>{t('Arrival date','تاريخ الوصول')}<input type="date" required value={input.arrival} onChange={event => set('arrival',event.target.value)}/></label>
           <label>{t('Number of days','عدد الأيام')}<input required type="number" min="1" max="10" value={input.days} onChange={event => set('days',Number(event.target.value))}/></label>
@@ -75,7 +80,7 @@ function TripForm({ existing }: { existing?:Trip }) {
         {input.custom && <div className="form-grid">{Array.from({ length:Math.min(10,input.days) },(_,i) => <label key={i}>{t('Day','اليوم')} {i+1}
           <select value={input.themes[i] ?? ''} onChange={event => { const themes = [...input.themes]; themes[i] = event.target.value as Category; set('themes',themes) }}>
           <option value="">{t('Automatic','تلقائي')}</option>{Object.entries(categories).filter(([key]) => key !== 'hotel').map(([key,label]) => <option key={key} value={key}>{t(label)}</option>)}</select></label>)}</div>}
-        <button className="button primary"><Sparkles size={18}/>{t('Generate trip','أنشئ خطة الإقامة')}</button>
+        <button className="button primary" disabled={app.catalogLoading || !!app.catalogError}><Sparkles size={18}/>{t('Generate trip','أنشئ خطة الإقامة')}</button>
       </form>}
     {existing && <Link to="/journeys" className="text-link"><CalendarDays size={17}/>{t('My journeys','رحلاتي')}</Link>}
   </div>

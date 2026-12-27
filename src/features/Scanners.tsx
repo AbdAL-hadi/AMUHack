@@ -39,6 +39,7 @@ export default function Scanner({ price = false }: { price?:boolean }) {
   const sample:ScanSample = price ? 'product':'landmark'
   return <div className="container page stack">
     <PageHeading title={price ? ['Fair Price Guide','دليل السعر العادل'] : ['Heritage Vision','عدسة التراث']} description={price ? ['Compare an offered price with an available reference range.','قارن السعر المعروض بالنطاق المرجعي المتاح.'] : ['Use your camera or an existing photo to learn about a landmark.','استخدم الكاميرا أو صورة موجودة لمعرفة قصة معلم.']} action={demo && <DemoTag/>}/>
+    {price && <Link className="button primary" to="/catalog/fair-prices">{t('Browse published reference prices','تصفّح الأسعار المرجعية المنشورة')}</Link>}
     <div className="split-layout">
       <section className="panel stack">
         <div className={'scan-frame ' + (preview ? 'has-preview':'')}>

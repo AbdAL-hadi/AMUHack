@@ -302,7 +302,21 @@ progress::-moz-progress-bar{background:#50816a}
 .national-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green)}
 .national-dot.area,.map-pin.is-reference{background:#936326;color:#fff}
 .map-pin.is-selected{outline:3px solid #d5b56a;outline-offset:2px}
-.national-landmark-card h3{margin-block:4px}
+.national-results{display:grid;gap:10px;min-width:0}
+.national-picked,.national-pages{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.national-result-list{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.national-result-list li+li{border-block-start:1px solid var(--line)}
+.national-result{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 10px;border:0;text-align:start;color:var(--green)}
+.national-result:hover{background:#e7eee5}
+.national-result:focus-visible{outline-offset:-3px}
+.national-result-list li:first-child .national-result{border-start-start-radius:12px;border-start-end-radius:12px}
+.national-result-list li:last-child .national-result{border-end-start-radius:12px;border-end-end-radius:12px}
+.national-result-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#eef1e8}
+.national-result-label{display:grid;gap:2px;line-height:1.25;overflow-wrap:anywhere}
+.national-result-label strong{font-size:.95rem}
+.national-result-label span{font-size:.77rem;color:var(--muted)}
+.national-pages .button{min-height:44px;padding-inline:10px;gap:4px}
+.national-pages .meta{text-align:center}
 
 /* Palestine-first destination discovery — contained within the mobile app frame. */
 .national-home-hero{min-height:385px;align-items:end}

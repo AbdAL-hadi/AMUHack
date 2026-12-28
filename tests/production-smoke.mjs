@@ -121,21 +121,28 @@ try {
 
   assert.equal((await api('/voice/ticket', { method: 'POST', headers: { Origin: 'https://untrusted.example' } })).status, 403);
   const forwarded = '198.51.100.31';
-  const ticket = await api('/voice/ticket', { method: 'POST', headers: { Origin: publicOrigin, 'X-Forwarded-For': forwarded } });
+  const ticket = await api('/voice/ticket', { method: 'POST', headers: {
+    Origin: publicOrigin, 'CF-Connecting-IP': forwarded, 'X-Forwarded-For': '10.0.0.1',
+  } });
   assert.equal(ticket.status, 200);
   const voiceCookie = ticket.headers.get('set-cookie');
   assert.match(voiceCookie, /HttpOnly/i);
   assert.match(voiceCookie, /SameSite=Strict/i);
   assert.match(voiceCookie, /; Secure/i);
+  const { token } = await ticket.json();
   const socketUrl = base.replace('http:', 'ws:') + '/api/voice/live';
-  const connectVoice = address => new WebSocket(socketUrl, {
-    origin: publicOrigin, headers: { Cookie: voiceCookie.split(';')[0], 'X-Forwarded-For': address },
+  const connectVoice = (headers, proof = token) => new WebSocket(socketUrl, ['palestinepath-voice-v1', 'ticket.' + proof], {
+    origin: publicOrigin, headers: { Cookie: voiceCookie.split(';')[0], ...headers },
   });
-  const wrongAddress = connectVoice('198.51.100.32');
+  const wrongAddress = connectVoice({ 'CF-Connecting-IP': '198.51.100.32' });
   const [denied] = await once(wrongAddress, 'error');
   assert.match(denied.message, /403/);
-  voice = connectVoice(`192.0.2.2, ${forwarded}`);
+  const proxyHeaders = { 'X-Forwarded-For': '192.0.2.2, 10.0.0.2' };
+  const [invalidProof] = await once(connectVoice(proxyHeaders, 'invalid-proof'), 'error');
+  assert.match(invalidProof.message, /403/);
+  voice = connectVoice(proxyHeaders);
   await once(voice, 'open');
+  assert.equal(voice.protocol, 'palestinepath-voice-v1');
   voice.close();
   await once(voice, 'close');
   // Stop after the upgrade so the smoke test never contacts Gemini.
@@ -150,6 +157,8 @@ try {
   await page.getByRole('heading', { name: 'Jerusalem map', exact: true }).waitFor();
   await page.goto(base + '/tour');
   await page.getByRole('button', { name: 'Enter Experience' }).waitFor();
+  assert(startupLog.includes('[voice] upgrade-accepted proxy-address-changed'));
+  assert(!startupLog.includes(token) && !startupLog.includes(voiceCookie) && !startupLog.includes(forwarded));
   console.log('Production smoke passed: Express deep links, API and asset isolation, model delivery, secure cookies, admin roles, Render origin, and WebSocket upgrade.');
 } finally {
   await browser?.close();

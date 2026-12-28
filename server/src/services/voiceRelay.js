@@ -8,49 +8,97 @@ import {createKnowledge,safeContext} from './voiceKnowledge.js'
 const owner=req=>hashSessionToken(readAuthCookie(req.headers.cookie)||'guest')
 const nonce=req=>req.headers.cookie?.match(/(?:^|;\s*)quds_voice=([a-f0-9-]+)/)?.[1]
 const quota=e=>/quota|resource.exhausted|429|rate.limit/i.test(String(e?.reason||e?.message||''))
+const voiceProtocol='palestinepath-voice-v1'
+const ticketPrefix='ticket.'
 
 export function createVoiceRelay({config,repository,Event,connect=connectLive,maxMs=300000}){
   const lookup=createKnowledge(repository,Event)
   const configuredOrigins=config.clientOrigins?.filter(Boolean) || [config.clientOrigin?.replace(/\/$/,'')].filter(Boolean)
   const origins=new Set(configuredOrigins.length||config.onRender ? configuredOrigins :
     ['http://localhost:5174','http://127.0.0.1:5174','http://localhost:5173','http://127.0.0.1:5173'])
-  function clientIp(req){
-    // Use the address appended by the ingress proxy on both ticket and upgrade requests.
+  function clientAddress(req){
+    const peer=req.socket.remoteAddress
+    if(!config.onRender)return {ip:peer,edge:false}
+    // Render's public ingress provides the visitor IP separately from its proxy chain.
+    for(const name of ['cf-connecting-ip','true-client-ip']){
+      const header=req.headers[name]
+      if(typeof header==='string'&&isIP(header.trim()))return {ip:header.trim().toLowerCase(),edge:true}
+    }
     const header=req.headers['x-forwarded-for']
-    const forwarded=config.onRender&&typeof header==='string' ? header.split(',').at(-1).trim() : ''
-    return isIP(forwarded) ? forwarded : req.socket.remoteAddress
+    const forwarded=typeof header==='string' ? header.split(',').at(-1).trim() : ''
+    return {ip:isIP(forwarded)?forwarded.toLowerCase():peer,edge:false}
   }
   const tickets=new Map(),rates=new Map(),active=new Set()
-  const wss=new WebSocketServer({noServer:true,maxPayload:8192,perMessageDeflate:false})
+  const diagnostics=new Map()
+  function diagnose(stage,reason){
+    if(!config.onRender)return
+    const key=stage+':'+reason,now=Date.now()
+    if((diagnostics.get(key)||0)>now)return
+    diagnostics.set(key,now+15000)
+    console.info('[voice] '+stage+' '+reason)
+  }
+  const wss=new WebSocketServer({
+    noServer:true,maxPayload:8192,perMessageDeflate:false,
+    handleProtocols:protocols=>protocols.has(voiceProtocol)?voiceProtocol:false,
+  })
   function ticket(req,res){
-    if(!origins.has(req.headers.origin)) return res.sendStatus(403)
-    if(readAuthCookie(req.headers.cookie)&&!req.auth?.userId)return res.sendStatus(401)
-    if(!config.geminiApiKey) return res.sendStatus(503)
-    const now=Date.now(),ip=clientIp(req)
+    function reject(reason,status){
+      diagnose('ticket-rejected',reason)
+      return res.sendStatus(status)
+    }
+    if(!origins.has(req.headers.origin))return reject('origin',403)
+    if(readAuthCookie(req.headers.cookie)&&!req.auth?.userId)return reject('session',401)
+    if(!config.geminiApiKey)return reject('provider-unconfigured',503)
+    const now=Date.now(),address=clientAddress(req)
     for(const [k,r] of rates) if(r.until<now) rates.delete(k)
     for(const [k,r] of tickets) if(r.until<now) tickets.delete(k)
-    const rate=rates.get(ip)||{until:now+60000,n:0}
-    rates.set(ip,rate)
-    if(++rate.n>5||tickets.size>=64||active.size>=2) return res.sendStatus(429)
+    const rate=rates.get(address.ip)||{until:now+60000,n:0}
+    rates.set(address.ip,rate)
+    if(++rate.n>5)return reject('rate-limit',429)
+    if(tickets.size>=64||active.size>=2)return reject('capacity',429)
     const token=randomUUID(),id=randomUUID()
-    tickets.set(id,{ip,token,origin:req.headers.origin,owner:owner(req),until:now+20000})
+    tickets.set(id,{address,token,origin:req.headers.origin,owner:owner(req),until:now+20000})
     res.cookie('quds_voice',id,{httpOnly:true,sameSite:'strict',secure:config.secureCookies,path:'/api/voice',maxAge:20000})
     res.set('Cache-Control','no-store').json({token})
   }
   function attach(server){
     server.on('upgrade',(req,socket,head)=>{
-      const id=nonce(req),t=tickets.get(id)
-      if(req.url!=='/api/voice/live'||!t||t.origin!==req.headers.origin||t.ip!==clientIp(req)||
-        t.owner!==owner(req)||t.until<Date.now()||active.size>=2){
+      function reject(reason){
+        diagnose('upgrade-rejected',reason)
         socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
-        return
       }
+      if(req.url!=='/api/voice/live')return reject('path')
+      if(!origins.has(req.headers.origin))return reject('origin')
+      const id=nonce(req),t=tickets.get(id)
+      if(!id)return reject('cookie-missing')
+      if(!t)return reject('ticket-unknown-or-used')
+      if(t.until<=Date.now()){
+        tickets.delete(id)
+        return reject('ticket-expired')
+      }
+      if(t.origin!==req.headers.origin)return reject('origin-mismatch')
+      if(t.owner!==owner(req))return reject('session-mismatch')
+      if(active.size>=2)return reject('capacity')
+
+      const protocols=req.headers['sec-websocket-protocol']
+      const offered=typeof protocols==='string' ? protocols.split(',').map(value=>value.trim()) : []
+      const provesTicket=offered.includes(voiceProtocol)&&offered.includes(ticketPrefix+t.token)
+      if(offered.length&&!provesTicket)return reject('ticket-proof')
+      const address=clientAddress(req)
+      const ipMismatch=t.address.ip!==address.ip
+      // Direct clients and two verified edge addresses must still match. If Render
+      // only supplies proxy addresses, require both the cookie and upgrade proof.
+      if(ipMismatch&&(!config.onRender||(t.address.edge&&address.edge)||!provesTicket))return reject('client-address')
+
       tickets.delete(id)
-      wss.handleUpgrade(req,socket,head,ws=>begin(ws,t))
+      wss.handleUpgrade(req,socket,head,ws=>{
+        if(ipMismatch)diagnose('upgrade-accepted','proxy-address-changed')
+        begin(ws,t)
+      })
     })
   }
   function begin(ws,t){
-    const user=t.owner===hashSessionToken('guest')?t.ip:t.owner
+    const user=t.owner===hashSessionToken('guest')?t.address.ip:t.owner
     if(active.has(user)||active.size>=2) return ws.close(1008,'busy')
     active.add(user)
     let session,started=false,ended=false,retried=false,handle,attempt=0,alive=true

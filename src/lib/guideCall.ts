@@ -159,7 +159,7 @@ export class GuideCall {
       animate(0)
       const url=new URL(apiBase+'/voice/live',window.location.href)
       url.protocol=url.protocol==='https:'?'wss:':'ws:'
-      const ws=this.socket=new WebSocket(url)
+      const ws=this.socket=new WebSocket(url,['palestinepath-voice-v1','ticket.'+token])
       ws.binaryType='arraybuffer'
       this.timeout=window.setTimeout(()=>this.fail('timeout'),20000)
       ws.onopen=()=>this.send({token,lang,voice,context,share:Boolean(point),point})

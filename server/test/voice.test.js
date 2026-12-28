@@ -44,28 +44,33 @@ test('journey allowlist, unverified hours and conversation language',async()=>{
   assert.equal(tools.length,9)
 })
 
-async function fixture(t,maxMs){
-  const origin='http://localhost:5174'
+async function fixture(t,maxMs,{origin='http://localhost:5174',config={},ticketHeaders={}}={}){
   const frame=Promise.withResolvers()
   let callbacks,closed=0,frames=0,responses,connections=0
-  const relay=createVoiceRelay({config:{geminiApiKey:'fixture'},repository,maxMs,
+  const relay=createVoiceRelay({config:{geminiApiKey:'fixture',...config},repository,maxMs,
     connect:async(_,config,cb)=>{
       assert.equal(config.responseModalities[0],'AUDIO')
       callbacks=cb;connections++
       return {sendClientContent(){},sendRealtimeInput(){frames++;frame.resolve()},sendToolResponse:r=>{responses=r},close:()=>closed++}
     }})
   const app=express()
-  app.post('/api/voice/ticket',relay.ticket)
+  app.post('/api/voice/ticket',(req,res)=>{
+    if(req.headers.cookie?.includes('qudspath_session=test-session'))req.auth={userId:'fixture-visitor'}
+    relay.ticket(req,res)
+  })
   const server=app.listen(0,'127.0.0.1')
   relay.attach(server)
   await once(server,'listening')
   t.after(()=>{relay.close();server.close()})
   const base='127.0.0.1:'+server.address().port
-  const issue=(value=origin)=>fetch('http://'+base+'/api/voice/ticket',{method:'POST',headers:{origin:value}})
-  const r=await issue()
+  const issue=(value=origin,headers={})=>fetch('http://'+base+'/api/voice/ticket',{method:'POST',headers:{origin:value,...headers}})
+  const r=await issue(origin,ticketHeaders)
   const cookie=r.headers.get('set-cookie').split(';')[0]
   const {token}=await r.json()
-  const open=(value=origin,c=cookie)=>new WebSocket('ws://'+base+'/api/voice/live',{origin:value,headers:{cookie:c}})
+  const open=(value=origin,c=cookie,{headers={},proof}={})=>new WebSocket(
+    'ws://'+base+'/api/voice/live',proof?['palestinepath-voice-v1','ticket.'+proof]:[],
+    {origin:value,headers:{cookie:c,...headers}},
+  )
   const start=async()=>{
     const ws=open()
     await once(ws,'open')
@@ -73,7 +78,7 @@ async function fixture(t,maxMs){
     assert.equal(JSON.parse((await once(ws,'message'))[0]).type,'ready')
     return ws
   }
-  return {issue,open,start,frame:frame.promise,cb:()=>callbacks,stats:()=>({closed,frames,responses,connections})}
+  return {issue,open,start,cookie,token,frame:frame.promise,cb:()=>callbacks,stats:()=>({closed,frames,responses,connections})}
 }
 test('relay rejects wrong origin, missing ownership, replay and excessive tickets',async t=>{
   const f=await fixture(t)
@@ -121,4 +126,75 @@ test('quota ends without retry',async t=>{
   assert.equal(JSON.parse((await once(ws,'message'))[0]).code,'quota')
   await once(ws,'close')
   assert.equal(f.stats().connections,1)
+})
+
+const renderOrigin='https://palestinepath.onrender.com'
+const customOrigin='https://palestinepath.example'
+const render={onRender:true,secureCookies:true,clientOrigins:[renderOrigin,customOrigin]}
+const expectForbidden=async ws=>assert.match((await once(ws,'error'))[0].message,/403/)
+
+test('Render prefers the visitor address when proxy chains differ and still rejects a different visitor',async t=>{
+  const log=t.mock.method(console,'info',()=>{})
+  const f=await fixture(t,undefined,{origin:renderOrigin,config:render,ticketHeaders:{
+    'cf-connecting-ip':'198.51.100.7','x-forwarded-for':'192.0.2.1, 10.0.0.1',
+  }})
+  await expectForbidden(f.open(undefined,undefined,{proof:f.token,headers:{
+    'cf-connecting-ip':'198.51.100.8','x-forwarded-for':'198.51.100.7, 10.0.0.1',
+  }}))
+  const ws=f.open(undefined,undefined,{headers:{
+    'true-client-ip':'198.51.100.7','x-forwarded-for':'192.0.2.2, 10.0.0.2',
+  }})
+  await once(ws,'open')
+  ws.close()
+  await once(ws,'close')
+  const entries=log.mock.calls.map(call=>call.arguments[0])
+  assert.deepEqual(entries,['[voice] upgrade-rejected client-address'])
+})
+
+test('Render proxy changes require the upgrade proof without bypassing the cookie, origin, or account session',async t=>{
+  const log=t.mock.method(console,'info',()=>{})
+  const session='qudspath_session=test-session'
+  const f=await fixture(t,undefined,{origin:renderOrigin,config:render,ticketHeaders:{
+    Cookie:session,'cf-connecting-ip':'198.51.100.7','x-forwarded-for':'192.0.2.1, 10.0.0.1',
+  }})
+  const headers={'x-forwarded-for':'192.0.2.2, 10.0.0.2'}
+  const proof=f.token,cookie=f.cookie+'; '+session
+  assert.equal((await f.issue(renderOrigin,{Cookie:'qudspath_session=invalid-session'})).status,401)
+  await expectForbidden(f.open(customOrigin,cookie,{headers,proof}))
+  await expectForbidden(f.open(undefined,session,{headers,proof}))
+  await expectForbidden(f.open(undefined,f.cookie,{headers,proof}))
+  await expectForbidden(f.open(undefined,cookie,{headers}))
+  await expectForbidden(f.open(undefined,cookie,{headers,proof:'wrong-proof'}))
+  const ws=f.open(undefined,cookie,{headers,proof})
+  await once(ws,'open')
+  assert.equal(ws.protocol,'palestinepath-voice-v1')
+  ws.send(JSON.stringify({token:proof,voice:'Kore',lang:'en',context:{}}))
+  assert.equal(JSON.parse((await once(ws,'message'))[0]).type,'ready')
+  await expectForbidden(f.open(undefined,cookie,{headers,proof}))
+  ws.close()
+  await once(ws,'close')
+  const entries=log.mock.calls.map(call=>call.arguments[0])
+  assert(entries.includes('[voice] upgrade-accepted proxy-address-changed'))
+  assert(entries.every(line=>!line.includes(proof)&&!line.includes(f.cookie)&&!line.includes('198.51.100.7')&&
+    !line.includes('test-session')&&!line.includes(renderOrigin)))
+})
+
+test('Render upgrade proof cannot redeem a ticket at or beyond its expiration',async t=>{
+  const log=t.mock.method(console,'info',()=>{})
+  let now=Date.now()
+  t.mock.method(Date,'now',()=>now)
+  const f=await fixture(t,undefined,{origin:renderOrigin,config:render})
+  now+=20000
+  await expectForbidden(f.open(undefined,undefined,{proof:f.token}))
+  assert.deepEqual(log.mock.calls.map(call=>call.arguments[0]),['[voice] upgrade-rejected ticket-expired'])
+})
+
+test('Render rate limits the verified visitor across changing proxy chains',async t=>{
+  t.mock.method(console,'info',()=>{})
+  const f=await fixture(t,undefined,{origin:renderOrigin,config:render,ticketHeaders:{'cf-connecting-ip':'198.51.100.7'}})
+  for(let i=1;i<=5;i++) {
+    const response=await f.issue(renderOrigin,{'cf-connecting-ip':'198.51.100.7','x-forwarded-for':`10.0.0.${i}`})
+    assert.equal(response.status,i===5?429:200)
+  }
+  assert.equal((await f.issue(renderOrigin,{'cf-connecting-ip':'198.51.100.8'})).status,200)
 })

@@ -40,4 +40,6 @@ The application always selects the existing `AMUHack` database. Authorize the se
 - Sign in over HTTPS and verify session restoration. Check that an anonymous request to `/api/admin/summary` returns 401 and a signed-in non-admin receives 403. Use an existing admin account to verify authorized access.
 - With `GEMINI_API_KEY` set, start a voice call and check the `wss://` connection to `/api/voice/live`.
 
+For a voice upgrade returning 403, inspect the `[voice] upgrade-rejected` reason in the Render logs. The relay checks the ticket cookie, the issuing origin, the account session, and the short-lived ticket proof. It uses Render’s visitor address when available. When the proxy address changes between requests, the relay requires the proof during the upgrade. Diagnostic logs contain fixed reason codes and omit request headers and credentials. For an existing service with auto-deploy disabled, manually deploy the latest commit from `render-deploy` before retesting. [Render ingress headers](https://render.com/articles/how-to-proxy-analytics-through-your-own-domain)
+
 For local production testing, build first and run `node tests/production-smoke.mjs`. The smoke script uses a disposable local MongoDB instance and opens the production build in Chromium. Set `CHROMIUM_PATH` if using an existing Chromium binary.

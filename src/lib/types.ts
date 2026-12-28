@@ -11,6 +11,7 @@ export interface DiscoveredPlace {
   categories: Category[]; point: Point | null; photo: string; minutes: number | null; cost: number | null
   access: 'step-free' | 'uneven' | 'unknown'; family: boolean; rest: boolean
   hours?: Local; source?: string; video?: string
+  markerLabel?:string; approximateReference?:boolean
   backendId?:string; slug?:string; mapVisible?:boolean; priceNote?:string; kind?:string; accessibilityNotes?:Local
   dataMode?:'demo'|'verified'; sources?:SourceLink[]; website?:string; booking?:string
 }

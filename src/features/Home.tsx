@@ -30,12 +30,12 @@ export default function Home() {
       <img className="hero-image" src={photo('outlook')} alt={t('Jerusalem’s Old City from the Mount of Olives','البلدة القديمة في القدس من جبل الزيتون')} fetchPriority="high"/>
       <div className="hero-scrim"/>
       <div className="container hero-content">
-        <div className="hero-kicker"><MapPin size={15}/>{t('DISCOVER JERUSALEM','اكتشف القدس')}</div>
-        <h1 id="hero-title">{t('Jerusalem,','القدس،')}<br/><em>{t('your way.','بطريقتك.')}</em></h1>
-        <p>{t('Ancient streets, living traditions, and a journey that’s yours. Explore Jerusalem with a personal travel companion.','أزقة عريقة وتقاليد حيّة ورحلة ترسمها بنفسك. استكشف القدس مع رفيق سفر شخصي.')}</p>
+        <div className="hero-kicker"><MapPin size={15}/>{t('DISCOVER PALESTINE','اكتشف فلسطين')}</div>
+        <h1 id="hero-title">{t('Palestine,','فلسطين،')}<br/><em>{t('your way.','بطريقتك.')}</em></h1>
+        <p>{t('Explore cultural heritage across Palestine. Start your AI-guided journey in Jerusalem.','اكتشف التراث الثقافي في كل فلسطين، وابدأ رحلتك الذكية من القدس.')}</p>
         <div className="hero-actions">
-          <Link className="button gold" to="/trips/new"><CalendarDays size={18}/>{t('Plan My Stay','خطّط لإقامتي')}</Link>
-          <Link className="button ghost" to="/journeys/new"><Footprints size={18}/>{t('Create a Day Journey','أنشئ رحلة ليوم واحد')}</Link>
+          <Link className="button gold" to="/trips/new"><CalendarDays size={18}/>{t('Plan a Jerusalem stay','خطّط لإقامة في القدس')}</Link>
+          <Link className="button ghost" to="/journeys/new"><Footprints size={18}/>{t('Jerusalem day journey','رحلة يوم في القدس')}</Link>
         </div>
         <button className="hero-assistant" onClick={() => setAssistant({})}><Sparkles size={16}/>{t('Ask the AI assistant','اسأل المساعد الذكي')}<ArrowRight size={15} className="directional"/></button>
       </div>

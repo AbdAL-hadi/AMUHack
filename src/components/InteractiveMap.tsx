@@ -34,7 +34,7 @@ export default function InteractiveMap({ places=[],events=[],route=[],user,picke
     return () => { observer.disconnect(); instance.remove(); map.current = null; overlay.current = null }
   },[])
   const pins = places.filter(place => place.point && place.mapVisible !== false)
-  const mapPoints = [...pins.map(place => place.point),...events.flatMap(event => event.point ? [event.point] : [])]
+  const mapPoints = [...pins.flatMap(place => place.point ? [place.point] : []),...events.flatMap(event => event.point ? [event.point] : [])]
   const scope = JSON.stringify(route.length ? route : mapPoints.length ? mapPoints : picked && !onPick ? [picked] : [])
   useEffect(() => {
     const points = JSON.parse(scope) as Point[]
@@ -49,8 +49,8 @@ export default function InteractiveMap({ places=[],events=[],route=[],user,picke
     pins.forEach((place,index) => {
       if (!place.point) return
       const label = document.createElement('span')
-      label.className = 'map-pin' + (selected === place.id ? ' is-selected' : '')
-      label.textContent = numbered ? String(index+1) : '•'
+      label.className = 'map-pin' + (place.approximateReference ? ' is-reference' : '') + (selected === place.id ? ' is-selected' : '')
+      label.textContent = numbered ? String(index+1) : place.markerLabel || '•'
       const marker = L.marker(place.point,{ icon:L.divIcon({ className:'map-pin-wrap',html:label,iconSize:[32,32],iconAnchor:[16,16] }), title:t(place.name), alt:t(place.name) })
       const tooltip = document.createElement('span')
       tooltip.textContent = t(place.name)
@@ -73,7 +73,9 @@ export default function InteractiveMap({ places=[],events=[],route=[],user,picke
     <div ref={container} className="map-canvas" aria-label={t('Interactive map','خريطة تفاعلية')}/>
     <button type="button" className="map-locate icon-button" aria-label={t('Recenter map','توسيط الخريطة')} onClick={() => {
       if (onLocate) onLocate()
-      if (user || !onLocate) map.current?.setView(user ?? picked ?? center,16,{ animate:false })
+      if (user) map.current?.setView(user,16,{ animate:false })
+      else if (!onLocate && mapPoints.length > 1) map.current?.fitBounds(L.latLngBounds(mapPoints),{padding:[34,34],maxZoom:16,animate:false})
+      else if (!onLocate) map.current?.setView(picked ?? mapPoints[0] ?? center,16,{ animate:false })
     }}><LocateFixed size={19}/></button>
     {tileFailed && <div className="map-warning" role="status">{t('Basemap unavailable. Place markers can still be used.','خريطة الخلفية غير متاحة. يمكنك استخدام علامات الأماكن.')}</div>}
     {illustrative && route.length > 1 && <div className="map-caption">{t('Illustrative route','مسار توضيحي')}</div>}

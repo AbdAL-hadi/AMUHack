@@ -20,6 +20,7 @@ import { createCloudinaryStorage } from './services/mediaStorage.js';
 import { createFeedRepository } from './repositories/feedRepository.js';
 import { createEventRepository } from './repositories/eventRepository.js';
 import { createCommunityRepository } from './repositories/communityRepository.js';
+import { createNationalLandmarkRepository } from './services/nationalLandmarks.js';
 import { createTeamCatalogRepository } from './services/teamCatalogService.js';
 
 let config;
@@ -53,6 +54,7 @@ const app = createApp({
   productVisionService: createProductVisionService(config),
   fairPriceService: createFairPriceService({ teamRecords: JSON.parse(readFileSync(new URL('../../data/fair_prices.json', import.meta.url), 'utf8')) }),
   adminApiToken: config.adminApiToken,
+  nationalLandmarkRepository: createNationalLandmarkRepository(() => database.connection.db),
   catalogRepository: createTeamCatalogRepository(() => database.connection.db),
 });
 let closing = false;

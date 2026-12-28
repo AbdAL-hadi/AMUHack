@@ -10,6 +10,7 @@ import { isWalkingPlace,makePlan } from '../lib/planner'
 import type { Category,DiscoveredPlace,EventItem,Place } from '../lib/types'
 import { AudioPlayer,BottomSheet,DemoTag,EmptyState,ErrorState,LoadingState,PageHeading,PlaceCard,SourceLinks } from '../components/ui'
 import MapView from '../components/MapView'
+import NationalExplore from './NationalExplore'
 import { accessLabel } from './JourneyBuilder'
 
 export function AddPlace({ place,onClose }: { place:Place; onClose:()=>void }) {
@@ -35,7 +36,7 @@ export function AddPlace({ place,onClose }: { place:Place; onClose:()=>void }) {
   </BottomSheet>
 }
 
-export default function Explore({ mapOnly = false }: { mapOnly?:boolean }) {
+function JerusalemExplore({ mapOnly = false }: { mapOnly?:boolean }) {
   const { t } = useLanguage()
   const app = useApp()
   const gps = useLocationFix()
@@ -161,5 +162,19 @@ export function PlaceDetails() {
       </div>
     </div>
     {add && walkable && <AddPlace place={place} onClose={() => setAdd(false)}/>}
+  </>
+}
+
+export default function Explore({mapOnly=false}:{mapOnly?:boolean}) {
+  const {t}=useLanguage()
+  const [query]=useSearchParams()
+  const local= query.get('scope')==='jerusalem' || ['place','journey','navigate','category'].some(key=>query.has(key))
+  const path=mapOnly?'/map':'/explore'
+  return <>
+    <div className="container national-scope" aria-label={t('Explore scope','نطاق الاستكشاف')}>
+      <Link className={'chip '+(!local?'selected':'')} to={path} aria-current={!local?'page':undefined}>{t('All Palestine','كل فلسطين')}</Link>
+      <Link className={'chip '+(local?'selected':'')} to={path+'?scope=jerusalem'} aria-current={local?'page':undefined}>{t('Jerusalem','القدس')}</Link>
+    </div>
+    {local?<JerusalemExplore mapOnly={mapOnly}/>:<NationalExplore mapOnly={mapOnly}/>}
   </>
 }

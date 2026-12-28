@@ -15,10 +15,11 @@ import { createPassportRouter } from './routes/passport.js';
 import { createPlacesRouter } from './routes/places.js';
 import { createProfileRouter } from './routes/profile.js';
 import { createRoutesRouter } from './routes/routes.js';
+import { createNationalLandmarksRouter } from './routes/nationalLandmarks.js';
 import { createCatalogRouter } from './routes/catalog.js';
 import { createOptionalAuthMiddleware } from './middleware/auth.js';
 
-export function createApp({ voiceTicket, isDatabaseReady, authRepository = null, secureCookies = false, clientOrigin = '', placeRepository = {}, journeyRepository = {}, tripRepository = {}, passportRepository = {}, feedRepository = {}, guideRouteRepository = {}, guideSessionRepository = {}, eventRepository = {}, communityRepository = {}, mediaStorage = null, adminRepository = {}, routeService = {}, heritageVisionService = null, productVisionService = null, fairPriceService = null, aiRecommendationService = null, adminApiToken = '', catalogRepository = null }) {
+export function createApp({ voiceTicket, isDatabaseReady, authRepository = null, secureCookies = false, clientOrigin = '', placeRepository = {}, journeyRepository = {}, tripRepository = {}, passportRepository = {}, feedRepository = {}, guideRouteRepository = {}, guideSessionRepository = {}, eventRepository = {}, communityRepository = {}, mediaStorage = null, adminRepository = {}, routeService = {}, heritageVisionService = null, productVisionService = null, fairPriceService = null, aiRecommendationService = null, adminApiToken = '', catalogRepository = null, nationalLandmarkRepository = null }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -52,6 +53,7 @@ export function createApp({ voiceTicket, isDatabaseReady, authRepository = null,
       database: ready ? 'up' : 'down',
     });
   });
+  app.use('/api/landmarks', createNationalLandmarksRouter({ isDatabaseReady, repository: nationalLandmarkRepository }));
   app.use('/api/catalog', createCatalogRouter({ isDatabaseReady, catalogRepository }));
   app.use('/api/auth', createAuthRouter({ isDatabaseReady, authRepository, secureCookies }));
   app.use('/api/profile', createProfileRouter({ isDatabaseReady, authRepository, passportRepository, journeyRepository, feedRepository }));

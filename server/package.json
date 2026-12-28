@@ -12,6 +12,7 @@
     "test": "node --test test/*.test.js",
     "test:integration": "node --test --test-concurrency=1 integration/*.test.js",
     "db:check": "node src/scripts/checkDatabase.js",
+    "db:seed:landmarks": "node src/scripts/seedNationalLandmarks.js",
     "db:seed:catalog": "node src/scripts/seedTeamCatalog.js",
     "db:setup": "npm run db:check && npm run db:seed && npm run db:seed:catalog && npm run db:check"
   },

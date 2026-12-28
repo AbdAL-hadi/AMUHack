@@ -32,9 +32,9 @@ export default function AppShell() {
     <a className="skip-link" href="#main-content">{t('Skip to content','تخطَّ إلى المحتوى')}</a>
     <div className="app-scroll" id="app-scroll" tabIndex={0}>
       <header className="site-header"><div className="container header-inner">
-        <Link className="brand" to="/" aria-label={t('QudsPath home','قدس باث، الرئيسية')}>
+        <Link className="brand" to="/" aria-label={t('PalestinePath home','فلسطين باث، الرئيسية')}>
           <span className="brand-icon"><Landmark size={24} strokeWidth={1.65}/></span>
-          <span>Quds<span>Path</span></span>
+          <span className="national-brand">Palestine<span>Path</span></span>
         </Link>
         <div className="header-actions">
           <button className="language-button" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} aria-label={t('Switch to Arabic','التبديل إلى الإنجليزية')}><Globe2 size={17}/><span lang={lang === 'en' ? 'ar' : 'en'}>{lang === 'en' ? 'العربية' : 'English'}</span></button>

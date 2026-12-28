@@ -290,3 +290,16 @@ progress::-moz-progress-bar{background:#50816a}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* National heritage exploration is independent of walking routes. */
+.national-scope{display:flex;align-items:center;gap:8px;padding-top:12px;padding-bottom:2px}
+.national-brand{font-size:clamp(.86rem,3.8vw,1.06rem);white-space:nowrap}
+.national-summary{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--green)}
+.national-summary span{font-size:.84rem;color:var(--ink);margin-inline-start:auto}
+.national-accuracy{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--green)}
+.national-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem}
+.national-legend span{display:flex;align-items:center;gap:5px}
+.national-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.national-dot.area,.map-pin.is-reference{background:#936326;color:#fff}
+.map-pin.is-selected{outline:3px solid #d5b56a;outline-offset:2px}
+.national-landmark-card h3{margin-block:4px}

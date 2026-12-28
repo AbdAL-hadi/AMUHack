@@ -1,0 +1,78 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+const url='http://127.0.0.1:5178';
+const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','5178','--strictPort'],{stdio:'inherit'});
+let browser;
+const state=page=>page.evaluate(()=>{const n=window.__JERUSALEM_COLLISION__.navigation;return {pos:n.getDebugState().position.toArray(),grounded:n.getDebugState().grounded,rotation:n.camera.rotation.toArray(),enabled:n.enabled,locked:n.controls.isLocked}});
+const moved=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+async function ready(page){
+ await page.goto(url+'/tour');
+ await page.getByRole('button',{name:'Enter Experience'}).click();
+ await page.waitForFunction(()=>window.__JERUSALEM_DIAGNOSTICS__?.collision?.triangles>0,{},{timeout:180000});
+ const d=await page.evaluate(()=>window.__JERUSALEM_DIAGNOSTICS__);
+ assert.equal(d.triangles,857722);
+ assert.equal(d.uniqueTextures,15);
+ assert.equal(d.missingTextureMaterials,0);
+ assert.ok(d.collision.triangles>0);
+ assert.equal(await page.locator('.bottom-nav').count(),0);
+ assert.ok(await page.locator('canvas').isVisible());
+ console.log('Rendered original model:',d.triangles,'triangles,',d.uniqueTextures,'textures, collision',d.collision.triangles);
+ return d;
+}
+try{
+ for(let i=0;i<60;i++){try{if((await fetch(url)).ok)break}catch{} await new Promise(r=>setTimeout(r,250))}
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-sandbox']});
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ const failures=[];page.on('pageerror',e=>failures.push(e.message));page.on('response',r=>{if(r.url().includes('/models/')&&r.status()>=400)failures.push(r.url()+' '+r.status())});
+ await ready(page);
+ const spawn=await state(page);
+ await page.getByRole('button',{name:'Click to explore'}).click();
+ await page.waitForFunction(()=>document.pointerLockElement!==null,{},{timeout:15000});
+ await page.keyboard.down('w');await page.waitForTimeout(1600);await page.keyboard.up('w');
+ const walked=await state(page);assert.ok(moved(spawn.pos,walked.pos)>.05,'WASD should move the player');
+ assert.ok(walked.grounded,'player remains grounded after walking');
+ await page.mouse.move(670,390);
+ await page.waitForTimeout(250);
+ const looked=await state(page);assert.notDeepEqual(looked.rotation,walked.rotation);
+ await page.evaluate(()=>document.exitPointerLock());
+ await page.getByRole('button',{name:'More options'}).click();
+ await page.getByRole('menuitem',{name:'Reset view'}).click();
+ const reset=await state(page);assert.ok(moved(spawn.pos,reset.pos)<.05);
+ await page.getByRole('button',{name:'Exit 3D experience'}).click();
+ await page.getByRole('button',{name:'Enter Experience'}).waitFor();
+ await page.locator('.bottom-nav').waitFor({state:'visible'});
+ await page.waitForFunction(()=>!window.__JERUSALEM_DIAGNOSTICS__);
+ assert.deepEqual(failures,[]);
+ console.log('Desktop: pointer lock, WASD, mouse look, reset, exit and cleanup passed');
+ await page.close();
+ const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+ await ready(mobile);
+ const initial=await state(mobile);
+ const joy=await mobile.locator('.jerusalem3d__joystick').boundingBox();
+ assert.ok(joy);
+ const session=await mobile.context().newCDPSession(mobile);
+ const x=joy.x+joy.width/2,y=joy.y+joy.height/2;
+ await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+ await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-joy.height*.43,id:1}]});
+ await mobile.waitForTimeout(1600);
+ await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ const mobileWalk=await state(mobile);assert.ok(moved(initial.pos,mobileWalk.pos)>.05,'joystick should move player');
+ const canvas=await mobile.locator('canvas').boundingBox();
+ const cx=canvas.x+canvas.width*.7,cy=canvas.y+canvas.height*.45;
+ await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:2}]});
+ await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+50,y:cy+15,id:2}]});
+ await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await mobile.waitForTimeout(400);
+ const mobileLook=await state(mobile);assert.notDeepEqual(mobileLook.rotation,mobileWalk.rotation);
+ await mobile.getByRole('button',{name:'Exit 3D experience'}).click();
+ await mobile.getByRole('button',{name:'Enter Experience'}).waitFor();
+ await mobile.locator('.bottom-nav').waitFor({state:'visible'});
+ console.log('Mobile: joystick, touch look, exit and navigation restore passed');
+ await mobile.close();
+}finally{
+ await browser?.close();
+ server.kill();
+ await once(server,'exit').catch(()=>{});
+}

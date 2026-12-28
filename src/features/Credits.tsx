@@ -26,6 +26,7 @@ export default function Credits() {
     <PageHeading title={['Sources and photo credits','المصادر وحقوق الصور']}/>
     <div className="panel stack"><p>{t('Photos are resized or cropped for layout. Silent story films animate crops of the source photos and carry the same license as their source photographs.','تُغيّر أحجام الصور أو تُقص لتناسب التصميم. تحرّك أفلام الصور الصامتة أجزاء من الصور الأصلية وتحمل الترخيص نفسه.')}</p>
       <ul className="credits-list">{files.map(([name,author,file,license,url]) => <li key={file}><a href={commons+file} target="_blank" rel="noreferrer">{name}</a> · {author} · {url ? <a href={url} target="_blank" rel="noreferrer">{license}</a> : license}</li>)}</ul>
+      <p><a href="https://sketchfab.com/3d-models/the-old-city-jerusalem-b95472ba76a74c7dac4b9a8d482b6055" target="_blank" rel="noreferrer">The Old City Jerusalem</a> · MiddleAsset · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · {t('Original project optimized textures','خامات محسّنة في المشروع الأصلي')}</p>
       <p><a href={heritageSource} target="_blank" rel="noreferrer">{t('UNESCO: Old City of Jerusalem and its Walls','اليونسكو: البلدة القديمة في القدس وأسوارها')}</a></p>
       <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
     </div>

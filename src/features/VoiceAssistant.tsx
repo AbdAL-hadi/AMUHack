@@ -128,7 +128,7 @@ export default function VoiceAssistant(){
   const status=muted&&phase==='listening'?'muted':phase
   const time=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
   const last=lines.at(-1)
-  return <Modal title={t('Quds Guide','مرشد القدس')} expanded onClose={()=>{finish();app.setAssistant(null)}}>
+  return <Modal title={t('Palestine Guide','مرشد فلسطين')} expanded onClose={()=>{finish();app.setAssistant(null)}}>
     <div className="guide-call">
       <div className="guide-stage" ref={stage} data-active={connected}>
         <div className="guide-clock"><span/> {busy||seconds?time:t('AI tour guide','مرشد سياحي ذكي')}</div>
@@ -136,7 +136,7 @@ export default function VoiceAssistant(){
           onClick={()=>call.current?.interrupt()}><AudioLines size={49} strokeWidth={1.4}/></button>
         <div className="guide-wave" aria-hidden="true">{Array.from({length:33},(_,i)=><i key={i}/>)}</div>
         <strong role="status">{t(labels[status])}</strong>
-        <small>{phase==='speaking'?t('Speak or tap the orb to interrupt','احكي أو اضغط عالدائرة عشان تقاطعني'):place?t(place.name):current?t(current.name):t('Jerusalem · Palestine','القدس · فلسطين')}</small>
+        <small>{phase==='speaking'?t('Speak or tap the orb to interrupt','احكي أو اضغط عالدائرة عشان تقاطعني'):place?t(place.name):current?t(current.name):t('Explore Palestine','استكشف فلسطين')}</small>
         {busy&&captions&&last&&<p dir="auto" className="guide-caption">{written(last.text).slice(-160)}</p>}
       </div>
       {error&&<div className="notice error" role="alert">{t(errors[error]??errors.network)}</div>}

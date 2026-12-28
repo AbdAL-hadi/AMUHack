@@ -24,7 +24,8 @@ npm.cmd --prefix server run db:seed:landmarks
 The dedicated import validates before writing and upserts by unique id into `AMUHack.tourism_landmarks`. No existing collections are dropped, reset, or overwritten. Repeat imports do not duplicate IDs. Start/restart the API; `GET /api/landmarks` returns the live collection. The national map explicitly shows the saved snapshot if the live API is unavailable or not imported.
 
 ## Demo
-- Home shows PalestinePath and links to the Jerusalem day/multi-day planners.
+- Home leads with Palestine-wide discovery and real landscape / archival photos, live-or-snapshot landmark and governorate totals, six featured governorates, and a picker for all 16. Selecting one opens /explore?governorate=… with the matching filter. The Jerusalem pilot section keeps the existing day and multi-day planners accessible.
+- New photo sources and licenses are documented in /credits. Photos are historical illustrations, not current conditions; bundled WebP assets are resized from the credited Commons sources.
 - /map shows national map, search, governorate filters, grouped markers and bilingual landmark details.
 - /map?scope=jerusalem retains the Jerusalem map and existing walking routes.
 - /explore shows the national landmark directory. Links from the Jerusalem route flow retain Jerusalem-specific context.

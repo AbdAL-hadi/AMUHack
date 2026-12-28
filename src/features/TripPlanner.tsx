@@ -35,7 +35,7 @@ function TripForm({ existing }: { existing?:Trip }) {
   const total = trip ? (trip.costs.stay ?? 0) + (trip.costs.dining ?? 0) + trip.costs.attractions : 0
   const incomplete = trip && (trip.costs.stay === null || trip.costs.dining === null || trip.days.some(day => day.plan.unknownCosts))
   return <div className="container page stack">
-    <PageHeading title={['Plan your stay','خطّط لإقامتك']} description={['Organize up to ten days of sightseeing, local food and time to rest.','نظّم ما يصل إلى عشرة أيام من الزيارات والطعام المحلي والاستراحة.']} action={!liveDiscovery && <DemoTag/>}/>
+    <PageHeading title={['Plan a Jerusalem stay','خطّط لإقامة في القدس']} description={['Organize up to ten days in Jerusalem, with sightseeing, local food and time to rest.','نظّم ما يصل إلى عشرة أيام في القدس للزيارات والطعام المحلي والاستراحة.']} action={!liveDiscovery && <DemoTag/>}/>
     {action.error && <ErrorState message={action.error}/>}
     {!existing && app.catalogError && <ErrorState message={app.catalogError} retry={app.reloadCatalog}/>}
     {trip ? <div className="stack">

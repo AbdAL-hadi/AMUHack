@@ -1,6 +1,6 @@
-# QudsPath
+# PalestinePath
 
-QudsPath is a mobile-first Jerusalem travel companion built with React, TypeScript, Vite, React Router, Leaflet, OpenStreetMap, Three.js, and Lucide. The 390px app supports English, Arabic, LTR, and RTL.
+PalestinePath is a mobile-first AI travel companion for discovering Palestine built with React, TypeScript, Vite, React Router, Leaflet, OpenStreetMap, Three.js, and Lucide. The 390px app supports English, Arabic, LTR, and RTL. The nationwide discovery catalog covers 200 landmarks across 16 governorates; AI walking and multi-day itinerary planning is currently focused on Jerusalem. Home destination cards link directly to the relevant governorate filter. Historic photos are documented on the credits page.
 
 ## Run locally
 

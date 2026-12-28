@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { MapPin, Map as MapIcon, List, Search, Compass } from 'lucide-react'
 import { useLanguage } from '../lib/i18n'
 import { useResource } from '../lib/state'
@@ -36,7 +36,10 @@ export default function NationalExplore({mapOnly=false}:{mapOnly?:boolean}) {
   const resource = useResource(loadNationalCatalog)
   const [view,setView] = useState<'map'|'list'>(mapOnly?'map':'list')
   const [query,setQuery] = useState('')
-  const [governorate,setGovernorate] = useState('')
+  const [params,setParams] = useSearchParams()
+  const governorate = params.get('governorate') ?? ''
+  const setGovernorate = (value:string) => { const next = new URLSearchParams(params); if(value) next.set('governorate',value); else next.delete('governorate'); setParams(next) }
+  useEffect(()=>{setSelected('');setLimit(24)},[governorate])
   const [selected,setSelected] = useState('')
   const [limit,setLimit] = useState(24)
   const records=resource.value?.records ?? []
@@ -47,7 +50,7 @@ export default function NationalExplore({mapOnly=false}:{mapOnly?:boolean}) {
   const selectedGroup=groups.find(g=>g.key===selected)
   return <div className="container page stack">
     <PageHeading title={mapOnly?['Palestine map','خريطة فلسطين']:['Explore Palestine','استكشف فلسطين']}
-      description={['Discover cultural heritage across Palestine. Our guided walking experience starts in Jerusalem.','اكتشف التراث الثقافي في كل فلسطين. تبدأ تجربة الرحلات الموجّهة من القدس.']}/>
+      description={['Explore Palestinian landmarks, history and culture by governorate.','استكشف معالم فلسطين وتاريخها وثقافتها حسب المحافظة.']}/>
     {resource.loading ? <LoadingState/> : resource.error ? <ErrorState message={resource.error} retry={resource.retry}/> : <>
       <div className="national-summary"><MapPin size={20}/><strong>{records.length} {t('landmarks','معلم')}</strong><span>{governors.length} {t('governorates','محافظة')}</span></div>
       {resource.value?.source==='snapshot' && <p className="notice">{t('Showing the bundled reference catalog. Live database unavailable.','عرض نسخة مرجعية محفوظة؛ قاعدة البيانات الحية غير متاحة حاليًا.')} <button className="text-link" onClick={resource.retry}>{t('Retry','إعادة المحاولة')}</button></p>}
@@ -70,7 +73,7 @@ export default function NationalExplore({mapOnly=false}:{mapOnly?:boolean}) {
           {view==='map'&&selectedGroup&&<button className="button outline" onClick={()=>setSelected('')}>{t('Show all matching landmarks','عرض كل المعالم المطابقة')}</button>}
           {(!selectedGroup||view==='list')&&filtered.length>limit&&<button className="button outline" onClick={()=>setLimit(n=>n+24)}>{t('Show more','عرض المزيد')}</button>}
         </div>}
-      <Link className="button primary" to="/map?scope=jerusalem"><Compass size={18}/>{t('Open the Jerusalem experience','افتح تجربة القدس')}</Link>
+      <Link className="button primary" to="/map?scope=jerusalem"><Compass size={18}/>{t('Jerusalem walking experience','تجربة المشي في القدس')}</Link>
       <p className="meta">{t('Locality data: GeoNames (CC BY 4.0); governorate reference points: Open Admin Data (CC BY 4.0). Per-landmark sources are listed above.','بيانات المناطق: GeoNames (CC BY 4.0)، ونقاط المحافظات: Open Admin Data (CC BY 4.0). المصادر مرفقة بكل معلم.')}</p>
     </>}
   </div>

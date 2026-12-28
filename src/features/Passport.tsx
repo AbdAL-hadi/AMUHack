@@ -23,7 +23,7 @@ export default function Passport() {
     { title:t('Market explorer','مستكشف الأسواق'), detail:t('Visit an Old City market','زر سوقاً في البلدة القديمة'), progress:markets,goal:1,icon:Store },
   ]
   return <div className="container page stack">
-    <PageHeading title={['Jerusalem Passport','جواز القدس']} description={['A record of the places you visit and the journeys you complete.','سجل للأماكن التي زرتها والرحلات التي أكملتها.']} action={demo && <DemoTag/>}/>
+    <PageHeading title={['PalestinePath Passport','جواز فلسطين باث']} description={['Collect stamps from your completed journeys. Stamps currently cover the Jerusalem experience.','اجمع أختام رحلاتك المكتملة. تتوفر الأختام حاليًا ضمن تجربة القدس.']} action={demo && <DemoTag/>}/>
     {data.loading ? <LoadingState/> : data.error ? <ErrorState message={data.error} retry={data.retry}/> : <>
       <section className="passport-cover" style={{ backgroundImage:'url(' + photo('outlook') + ')' }}>
         <Stamp size={38}/><h2>{t('Your Jerusalem journey','رحلتك في القدس')}</h2>

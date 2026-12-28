@@ -17,8 +17,9 @@ export default function Journeys() {
   const [tab,setTab] = useState<Status | 'trips'>(app.active ? 'active':'planned')
   const visible = app.journeys.filter(journey => journey.status === tab)
   return <div className="container page stack">
-    <PageHeading title={['My journeys','رحلاتي']} description={['Pick up where you left off or plan a new day in Jerusalem.','تابع من حيث توقفت أو خطط ليوم جديد في القدس.']} action={demo && <DemoTag/>}/>
+    <PageHeading title={['My journeys','رحلاتي']} description={['Your saved routes and trips. AI route planning is available in Jerusalem.','رحلاتك المحفوظة. يتوفر تخطيط المسارات الذكي حاليًا في القدس.']} action={demo && <DemoTag/>}/>
     <div className="actions"><Link to="/journeys/new" className="button primary"><Plus size={18}/>{t('New day journey','رحلة يومية جديدة')}</Link><Link to="/trips/new" className="button outline"><CalendarDays size={18}/>{t('Plan a stay','خطّط لإقامة')}</Link></div>
+    <Link className="text-link" to="/explore">{t('Explore other Palestinian destinations','استكشف وجهات فلسطينية أخرى')}</Link>
     <div className="chips" aria-label={t('Journey status','حالة الرحلة')}>{tabs.map(([key,label]) => <button className={'chip ' + (key === tab ? 'selected':'')} aria-pressed={tab === key} key={key} onClick={() => setTab(key)}>{t(label)}</button>)}</div>
     {app.loading ? <LoadingState/> : app.error ? <ErrorState message={app.error} retry={app.retry}/> :
       tab === 'trips' ? app.trips.length ? <div className="card-grid">{app.trips.map(trip => <Link className="panel" key={trip.id} to={'/trips/' + trip.id}><CalendarDays/><h3>{trip.input.days} {t('days in Jerusalem','أيام في القدس')}</h3><p>{trip.input.arrival}</p></Link>)}</div> :

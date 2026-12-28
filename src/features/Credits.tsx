@@ -5,6 +5,12 @@ import { PageHeading } from '../components/ui'
 const commons = 'https://commons.wikimedia.org/wiki/File:'
 const licenses = 'https://creativecommons.org/licenses/'
 const files = [
+  ['Palestinian hills from Ramallah (2022)','AdrianAbdulBaha','Hills_of_Palestine.jpg','CC BY-SA 4.0',licenses+'by-sa/4.0/'],
+  ['Old town of Nablus (2018)','أمين','Nablus_001.jpg','CC BY-SA 4.0',licenses+'by-sa/4.0/'],
+  ['City view of Bethlehem (2012)','Lux Moundi','City_view_of_Bethlehem_(8316856178).jpg','CC BY-SA 2.0',licenses+'by-sa/2.0/'],
+  ['Old City of Hebron (2015)','بدارين','Old_City_of_Hebron.jpg','CC BY-SA 4.0',licenses+'by-sa/4.0/'],
+  ['Tell es-Sultan, Jericho (archive)','Fullo88','Tell_es-sultan.jpg','Public domain',''],
+  ['Gaza coast off Deir al-Balah (2010)','DYKT Mohigan','Coast_of_Gaza_P1110879.jpg','CC BY 2.0',licenses+'by/2.0/'],
   ['Aerial view of Jerusalem','Andrew Shiva / Wikipedia','ISR-2013-Aerial-Jerusalem-Temple_Mount_%26_Mount_of_Olives.jpg','CC BY-SA 4.0',licenses+'by-sa/4.0/'],
   ['Old City from Mount of Olives','Yoav Dothan','Dome_of_the_Rock_and_Old_City_of_Jerusalem_view_from_Mount_of_Olives.jpg','Public domain',''],
   ['Dome of the Rock','photo by fraganda','Dome_of_the_Rock_on_the_Temple_Mount.jpg','CC BY-SA 4.0',licenses+'by-sa/4.0/'],

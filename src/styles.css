@@ -303,3 +303,44 @@ progress::-moz-progress-bar{background:#50816a}
 .national-dot.area,.map-pin.is-reference{background:#936326;color:#fff}
 .map-pin.is-selected{outline:3px solid #d5b56a;outline-offset:2px}
 .national-landmark-card h3{margin-block:4px}
+
+/* Palestine-first destination discovery — contained within the mobile app frame. */
+.national-home-hero{min-height:385px;align-items:end}
+.national-home-hero .hero-image{object-position:50% 44%}
+.national-home-hero .hero-scrim{background:linear-gradient(180deg,#0d292420 0%,#0d29245c 24%,#0d2924dc 63%,#0d2924fa 100%)}
+.national-home-hero .hero-content{padding-block:95px 18px}
+.national-home-hero h1{font-size:clamp(2.55rem,12vw,3.12rem);margin-block:13px 12px}
+.national-home-hero p{font-size:.94rem;line-height:1.48;margin-block-end:19px}
+.national-home-hero .hero-actions{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;justify-items:stretch}
+.national-home-hero .button{min-width:0;padding-inline:8px;white-space:normal;text-align:center}
+.national-photo-caption{display:flex;align-items:center;gap:4px;font-size:.69rem;color:#f2e5cc;margin-block-start:15px}
+.national-home-sections{padding-block-start:15px;gap:30px}
+.national-destinations{display:grid;gap:12px}
+.national-home-stats{display:grid;grid-template-columns:1fr 1fr .9fr;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px 5px;margin-bottom:11px}
+.national-home-stats>div,.national-home-stats>a{display:grid;justify-items:center;align-content:center;gap:3px;text-align:center;color:var(--green);min-width:0}
+.national-home-stats>*+*{border-inline-start:1px solid var(--line)}
+.national-home-stats strong{font-size:1.33rem;line-height:1.05}
+.national-home-stats span{font-size:.71rem;line-height:1.2}
+.national-home-stats>a{color:#825c28;font-weight:700}
+.national-destinations .section-heading{margin-bottom:1px}
+.national-city-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.national-city-card{display:block;position:relative;isolation:isolate;border-radius:13px;overflow:hidden;min-height:166px;background:#294a3a;color:#fff;border:1px solid #ffffff21}
+.national-city-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.national-city-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d292417 5%,#0d292460 40%,#0d2924ec 100%)}
+.national-city-caption{position:absolute;inset-inline:10px;bottom:11px}
+.national-city-caption h3{font-size:1.04rem;color:#fff;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.national-city-caption p{font-size:.83rem;line-height:1.4;color:#fff;margin-top:3px}
+.national-city-caption small{display:block;font-size:.67rem;color:#eee0cd;line-height:1.2;margin-top:3px}
+.national-city-arrow{position:absolute;inset-inline-end:8px;top:8px;background:#12362be0;padding:5px;box-sizing:content-box;border-radius:50%;color:white}
+.national-city-card:hover{border-color:#b88a44}
+.national-governorate-picker{display:grid;gap:4px}
+.national-governorate-picker select{width:100%;min-width:0}
+.national-all-link{width:100%}
+.national-jerusalem-pilot{display:grid;gap:12px}
+.national-pilot-cover{position:relative;isolation:isolate;display:flex;align-items:end;justify-content:space-between;gap:12px;padding:18px;min-height:180px;color:white;background:var(--green);border-radius:14px;overflow:hidden}
+.national-pilot-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.national-pilot-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d2924e8,#0d292430);z-index:-1}
+.national-pilot-cover span{font-size:.78rem;color:#f0ce91;font-weight:700}
+.national-pilot-cover h2{color:white;margin-top:5px;font-size:1.8rem}
+.national-pilot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.national-pilot-actions .button{min-width:0;white-space:normal;text-align:center;padding-inline:8px}

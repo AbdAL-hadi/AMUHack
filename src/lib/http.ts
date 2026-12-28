@@ -6,8 +6,8 @@ export class ApiError extends Error {
   constructor(public status: number) {
     super(status === 404 ? 'This record is unavailable.' :
       status === 503 ? 'The database is unavailable. Please try again.' :
-      status === 0 ? 'Could not reach the QudsPath API. Check the connection and retry.' :
-      'The QudsPath API could not complete the request.')
+      status === 0 ? 'Could not reach the PalestinePath API. Check the connection and retry.' :
+      'The PalestinePath API could not complete the request.')
   }
 }
 

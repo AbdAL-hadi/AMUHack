@@ -104,7 +104,7 @@ function Wizard({ initial,existing,curatedItem }: { initial:Preferences; existin
   }
   return <div className="container page">
     <Link className="back-link" to="/journeys"><ArrowLeft size={17} className="directional"/>{t('My journeys','رحلاتي')}</Link>
-    <PageHeading title={result ? title : ['Create a day journey','أنشئ رحلة ليوم واحد']}
+    <PageHeading title={result ? title : ['Plan a Jerusalem day','خطّط ليوم في القدس']}
       description={result ? result.explanation : ['Build a Jerusalem itinerary around your time and interests.','خطّط ليوم في القدس وفق وقتك واهتماماتك.']}
       action={!liveDiscovery && <DemoTag/>}/>
     {app.catalogError && <ErrorState message={app.catalogError} retry={app.reloadCatalog}/>}

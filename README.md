@@ -41,7 +41,7 @@ The client is in `src/lib/http.ts` and the wire adapters are in `src/lib/discove
 
 Account and role demos, saved places and events, stored journeys and trips, guide/admin editing, feed posting, and passport progress remain browser-local. Itinerary calculations, scanner samples, assistant text, and phrase translation still use local logic. Live voice, free-form translation, uploaded-image analysis, and turn-by-turn routing are outside this read integration.
 
-For the optional 3D viewer, configure a verified GLB/glTF URL in `VITE_TOUR_MODEL_URL`. Name model nodes `hotspot-<placeId>`, or supply `VITE_TOUR_HOTSPOTS_URL` pointing to JSON entries shaped as `{ "placeId": "dome", "x": 0, "y": 0, "z": 0 }` in model-world coordinates. The viewer loads only when the 3D page is opened with a configured asset.
+The **3D Tour** at `/tour` uses the original Alquds-Hackathon first-person Jerusalem experience. `npm run dev` and `npm run build` automatically prepare the exact optimized model from the pinned original commit (about 91 MiB on the first run). The cached assets are SHA-256-verified and bundled locally into the production build; subsequent starts work offline. No API key or model URL is required. For manual setup run `npm run prepare:3d`; for verification run `npm run test:3d`. See [the migration notes](docs/JERUSALEM_3D.md).
 
 ## Source and media
 

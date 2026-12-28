@@ -16,3 +16,8 @@ secrets.json
 *.key
 *.p12
 *.pfx
+
+# Reproducible, SHA-256-verified cache from the original Jerusalem 3D project.
+/public/models/jerusalem-old-city-optimized/scene.bin
+/public/models/jerusalem-old-city-optimized/textures/
+/public/models/jerusalem-old-city-optimized/**/*.part

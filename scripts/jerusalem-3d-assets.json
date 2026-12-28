@@ -1,0 +1,114 @@
+{
+  "sourceCommit": "cbd14b72edbf4ca971f86901a8249b3c97b0892f",
+  "sourceDirectory": "client/public/models/jerusalem-old-city-optimized",
+  "files": [
+    {
+      "path": "license.txt",
+      "bytes": 720,
+      "sha256": "1fe09ad6533069aaa63efff4482416b00aed0b7582780cc488f3c602159dc939",
+      "gitBlobSha": "a2e6cb9b6461b0ef68b0d1885181741d298b43ab"
+    },
+    {
+      "path": "scene.bin",
+      "bytes": 44393048,
+      "sha256": "55ef4bf2068b44bb142ae18d7157c49642519b7bac515a01f6929a740bdecfe6",
+      "gitBlobSha": "93dee881ac9dd3b895b761b16a34cfe7fb8a24f7"
+    },
+    {
+      "path": "scene.gltf",
+      "bytes": 44623,
+      "sha256": "995dba373df14de2c88fa19462920628909e45e1da23301c982fffe38741ba5b",
+      "gitBlobSha": "48b473970ed5f8421b78cdf186a2a62cfa5fb0ae"
+    },
+    {
+      "path": "textures/default_tex0_baseColor.jpeg",
+      "bytes": 3683176,
+      "sha256": "63844059ae493ef2208af20c60e56fa2de371f6ac0c11392e3fb179fdfc06a62",
+      "gitBlobSha": "f42492d97467d0418324f5e06f3f7d35cee700e2"
+    },
+    {
+      "path": "textures/default_tex10_baseColor.jpeg",
+      "bytes": 3145339,
+      "sha256": "e95df6d7db73d68a900b52eec4d590532c9e7eb5d8c0ee945c81a30f2810100d",
+      "gitBlobSha": "01ba691a4746b3e8b9f46679b5755166bb5c5f37"
+    },
+    {
+      "path": "textures/default_tex11_baseColor.jpeg",
+      "bytes": 2836651,
+      "sha256": "878467d49d2c13e930bf071a39c71f68931844a4e36ab9ba302e97c8a839a748",
+      "gitBlobSha": "36cb46bfdd4a8bed59d704d567af20a75b1d2242"
+    },
+    {
+      "path": "textures/default_tex12_baseColor.jpeg",
+      "bytes": 2713600,
+      "sha256": "7a20fc98d90a725b5defa8411d6cf941a17186acdf57d111944a19797c213ba7",
+      "gitBlobSha": "d573f46c126d8f4f42dea17c248bfcc773dd54a5"
+    },
+    {
+      "path": "textures/default_tex13_baseColor.jpeg",
+      "bytes": 2876162,
+      "sha256": "123d0af4e05eb389ae86a4b48e9e30d4e2c7d3fedc16f2931ca4c0d18366c133",
+      "gitBlobSha": "44076d406cd1b8c77f9a3677ac8e4e2acb07b08a"
+    },
+    {
+      "path": "textures/default_tex14_baseColor.jpeg",
+      "bytes": 2888652,
+      "sha256": "4fe0447a76a90be1bf3dc00f61ed8dc0f9f60b74b5656f6ddfde1267c016f4cf",
+      "gitBlobSha": "70b628a6079eead34eed642472773d96c52e3ce3"
+    },
+    {
+      "path": "textures/default_tex1_baseColor.jpeg",
+      "bytes": 3786503,
+      "sha256": "2c1a0bc3a22a860dc5c96250955d1d174a5c0108d381d9a41e20e5523f062f1c",
+      "gitBlobSha": "f62406d103d8a6876479195dabf32dbd8de5f53b"
+    },
+    {
+      "path": "textures/default_tex2_baseColor.jpeg",
+      "bytes": 3739628,
+      "sha256": "8ceeba2095470095b307ba7a87c9cde09b92e20f66205e3c38f7baa597e61f6f",
+      "gitBlobSha": "8af98f813a6b6723662df110de0e7ab147f8865a"
+    },
+    {
+      "path": "textures/default_tex3_baseColor.jpeg",
+      "bytes": 3723155,
+      "sha256": "5bfc48326a73306681d9f18f689ed2d622d3afd86032f924cd68aec4d20d562b",
+      "gitBlobSha": "57d9aae166e1d6d091126ff12ecab7ffbec08668"
+    },
+    {
+      "path": "textures/default_tex4_baseColor.jpeg",
+      "bytes": 3706283,
+      "sha256": "4970eab0927e600150fe15b5d8051d8dcc9b7495d7a61b455d3e977aadf738ae",
+      "gitBlobSha": "cb086663b4540057b271caf3d6b07e349b235a76"
+    },
+    {
+      "path": "textures/default_tex5_baseColor.jpeg",
+      "bytes": 3664646,
+      "sha256": "dd50467eb48db19dcb9c08d3c1b29c95338469e46d0762126d482d1b24632243",
+      "gitBlobSha": "e71e4cfc4613fd5e47d8f3d26fc628aeefbd00e5"
+    },
+    {
+      "path": "textures/default_tex6_baseColor.jpeg",
+      "bytes": 3571971,
+      "sha256": "4d91514b9cc74b04e07c1a6f3c048d2c6a145077b56ee2ec7d66ad51c058b922",
+      "gitBlobSha": "1b01bc29d67e7ad72dbc780aac11a5273496c28f"
+    },
+    {
+      "path": "textures/default_tex7_baseColor.jpeg",
+      "bytes": 3515083,
+      "sha256": "3488ebeb8deafbdc323fd4a0898698e4d1bd9ccb41946b13ea0dec75ec03da61",
+      "gitBlobSha": "09d379b55347cd5e5916045fa08620e25a3b987c"
+    },
+    {
+      "path": "textures/default_tex8_baseColor.jpeg",
+      "bytes": 3493047,
+      "sha256": "a53ef097b49fedea52aad046cf85a0f722b82de8b1d30450087dcbb3b7ecbc18",
+      "gitBlobSha": "da005365ed7094adffd5c336896701257a178986"
+    },
+    {
+      "path": "textures/default_tex9_baseColor.jpeg",
+      "bytes": 3299326,
+      "sha256": "19ca477a38a77a339bac6d1bd3dad7cf20aef85e65d250e0c3b52092dbb8a317",
+      "gitBlobSha": "a449abc33b3e672e6e623f35b2f827addc46039d"
+    }
+  ]
+}

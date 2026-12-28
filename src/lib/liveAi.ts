@@ -1,7 +1,7 @@
 import { apiBase, requestJson } from './http'
 import { categories, center } from './catalog'
 import { defaults, distance, isWalkingPlace, planDay } from './planner'
-import type { Category, DiscoveredPlace, HeritageResult, Journey, Lang, Local, Place, Plan, Point, Preferences, PriceResult, Trip, TripInput } from './types'
+import type { Category, DiscoveredPlace, HeritageResult, Journey, Lang, Local, Place, Plan, Point, Preferences, PriceResult, Trip, TripInput, TripRecommendation } from './types'
 
 type Bilingual = { en?:string; ar?:string }
 type Geo = { coordinates?:number[][] }
@@ -11,7 +11,10 @@ type JourneyPreview = {
   routeSource?:string; recommendationSource?:string; recommendationReason?:string; warnings?:string[]
   recommendationWarnings?:string[]; budgetMinor:number
 }
-type Recommendation = { placeId:string; costMinorEstimate:number|null }
+type Recommendation = {
+  placeId:string; name:Bilingual; explanation:string; explanationAr?:string
+  costMinorEstimate:number|null; unitCostMinorEstimate?:number|null; preferenceMatch?:TripRecommendation['preferenceMatch']
+}
 type TripPreview = { days:{day:number; date:string; theme:string; interests:string[]; journey:JourneyPreview}[]
   hotelRecommendation:Recommendation|null; restaurantRecommendations:{day:number; recommendation:Recommendation}[]
   budgetSummary:{estimatedAccommodationCostMinor:number|null; estimatedFoodCostMinor:number|null; estimatedAttractionCostMinor:number}
@@ -26,6 +29,16 @@ const interests = (themes:Category[]) => [...new Set((themes.length ? themes : [
 const coords = ([latitude,longitude]:Point) => ({ latitude,longitude })
 const find = (catalog:DiscoveredPlace[],id:string) => catalog.find(p => p.backendId === id || p.slug === id || p.id === id)
 const money = (minor:number|null) => minor === null ? null : minor / 100
+
+function tripRecommendation(record:Recommendation,catalog:DiscoveredPlace[]):TripRecommendation {
+  const place = find(catalog,record.placeId)
+  return {
+    name:localized(record.name,place?.name[0]), placeId:place?.id,
+    explanation:labels(record.explanation ?? '',record.explanationAr ?? record.explanation ?? ''),
+    cost:money(record.costMinorEstimate), unitCost:money(record.unitCostMinorEstimate ?? null),
+    preferenceMatch:record.preferenceMatch,
+  }
+}
 function guestId() {
   const key = 'qudspath-planner-session'
   let id = sessionStorage.getItem(key)
@@ -90,6 +103,7 @@ export async function previewTrip(input:TripInput,catalog:DiscoveredPlace[],lang
   const {data} = await requestJson<{data:TripPreview}>('/trips/preview','POST',{
     sessionId:guestId(), arrivalDate:input.arrival, days:input.days, totalBudgetMinor:Math.round(input.budget*100),
     availableHoursPerDay:input.hours, mode:input.custom?'custom':'automatic',
+    accommodationPreference:input.hotel, foodPreference:input.food,
     interests:interests(input.interests), customDays:input.custom?Array.from({length:input.days},(_,i)=>({day:i+1,interests:interests(input.themes[i]?[input.themes[i]]:input.interests)})):[],
     pace:'balanced', preferredLanguage:language, currency:'ILS', startLocation:'Jerusalem', startCoordinates:coords(center),
     allowedPlaceSlugs:catalog.filter(p=>isWalkingPlace(p) || (p.point && p.dataMode==='verified' && ['hotel','restaurant'].includes(p.kind ?? '') && distance(p.point,center)<=8)).flatMap(p=>p.slug?[p.slug]:[]),
@@ -107,12 +121,9 @@ export async function previewTrip(input:TripInput,catalog:DiscoveredPlace[],lang
     return {id:crypto.randomUUID(),title:labels(day.theme),preferences,plan,status:'planned',visited:[],skipped:[]}
   })
   if (!days.some(day=>day.plan.stops.length)) throw new Error('No stops fit the trip. Try other interests or increase available time.')
-  const hotel = data.hotelRecommendation ? find(catalog,data.hotelRecommendation.placeId) ?? null:null
-  const dining = [...new Map(data.restaurantRecommendations.flatMap(({recommendation:r}) => {
-    const record = find(catalog,r.placeId)
-    return record ? [[record.id,record] as const]:[]
-  })).values()]
-  return {id:crypto.randomUUID(),input,days,hotel,dining,plannerSource:data.plannerSource==='ai'?'ai':'rules',
+  const hotel = data.hotelRecommendation ? tripRecommendation(data.hotelRecommendation,catalog) : null
+  const dining = data.restaurantRecommendations.map(({day,recommendation})=>({day,recommendation:tripRecommendation(recommendation,catalog)}))
+  return {id:crypto.randomUUID(),input,days,recommendations:{hotel,dining},plannerSource:data.plannerSource==='ai'?'ai':'rules',
     warnings:data.warnings,costs:{stay:input.days===1?0:money(data.budgetSummary.estimatedAccommodationCostMinor),
       dining:money(data.budgetSummary.estimatedFoodCostMinor),attractions:data.budgetSummary.estimatedAttractionCostMinor/100}}
 }

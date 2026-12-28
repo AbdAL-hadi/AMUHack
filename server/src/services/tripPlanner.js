@@ -1,6 +1,7 @@
-import { CONTENT_LANGUAGES, JOURNEY_PACES, PLACE_INTERESTS, TRIP_PLANNING_MODES } from '../models/constants.js';
+import { ACCOMMODATION_PREFERENCES, CONTENT_LANGUAGES, FOOD_PREFERENCES, JOURNEY_PACES, PLACE_INTERESTS, TRIP_PLANNING_MODES } from '../models/constants.js';
 import { planJourney } from './journeyPlanner.js';
 import { validateAiTripPlan } from './aiRecommendationService.js';
+import { planHospitality } from './tripHospitality.js';
 
 const THEME_GROUPS = Object.freeze([
   { name: 'History & Architecture', interests: ['history', 'architecture', 'landmark', 'culture'] },
@@ -44,6 +45,7 @@ export function normalizeTripPreferences(input = {}) {
   const startCoordinates = coordinates(input.startCoordinates);
   const startLocation = typeof input.startLocation === 'string' && input.startLocation.trim() ? input.startLocation.trim() : 'Damascus Gate';
   const currency = typeof input.currency === 'string' ? input.currency.toUpperCase() : 'ILS';
+  const { accommodationPreference = 'automatic', foodPreference = 'automatic' } = input;
 
   if (!Number.isInteger(days) || days < 1 || days > 10) errors.push({ field: 'days', message: 'days must be an integer from 1 to 10' });
   if (!arrivalDate || Number.isNaN(arrivalDate.getTime())) errors.push({ field: 'arrivalDate', message: 'arrivalDate must be a valid date' });
@@ -53,6 +55,8 @@ export function normalizeTripPreferences(input = {}) {
   if (!JOURNEY_PACES.includes(pace)) errors.push({ field: 'pace', message: 'pace must be relaxed, balanced, or intensive' });
   if (!CONTENT_LANGUAGES.includes(preferredLanguage)) errors.push({ field: 'preferredLanguage', message: 'preferredLanguage is invalid' });
   if (currency !== 'ILS') errors.push({ field: 'currency', message: 'Only ILS is currently supported' });
+  if (!ACCOMMODATION_PREFERENCES.includes(accommodationPreference)) errors.push({ field: 'accommodationPreference', message: 'Unknown accommodation preference' });
+  if (!FOOD_PREFERENCES.includes(foodPreference)) errors.push({ field: 'foodPreference', message: 'Unknown food preference' });
   if (input.startCoordinates && !startCoordinates) errors.push({ field: 'startCoordinates', message: 'startCoordinates must include valid longitude and latitude' });
   interests.forEach(interest => { if (!PLACE_INTERESTS.includes(interest)) errors.push({ field: 'interests', message: `Unknown interest: ${interest}` }); });
 
@@ -73,6 +77,8 @@ export function normalizeTripPreferences(input = {}) {
     arrivalDate,
     totalBudgetMinor,
     currency,
+    accommodationPreference,
+    foodPreference,
     availableHoursPerDay,
     mode,
     interests: mode === 'custom' ? uniqueStrings(customDays.flatMap(day => day.interests)) : interests,
@@ -82,17 +88,6 @@ export function normalizeTripPreferences(input = {}) {
     startLocation,
     startCoordinates,
   };
-}
-
-function distanceMeters(a, b) {
-  const from = a?.coordinates;
-  const to = b?.coordinates;
-  if (!Array.isArray(from) || !Array.isArray(to)) return Number.POSITIVE_INFINITY;
-  const radians = value => value * Math.PI / 180;
-  const dLat = radians(to[1] - from[1]);
-  const dLon = radians(to[0] - from[0]);
-  const p = Math.sin(dLat / 2) ** 2 + Math.cos(radians(from[1])) * Math.cos(radians(to[1])) * Math.sin(dLon / 2) ** 2;
-  return 6371000 * 2 * Math.atan2(Math.sqrt(p), Math.sqrt(1 - p));
 }
 
 function themeFor(interests, index) {
@@ -134,54 +129,9 @@ async function attachRoute(plan, routeService) {
   }
 }
 
-function recommendation(place, averageDistanceMeters, explanation, multiplier = 1) {
-  const known = Number.isInteger(place.costMinor);
-  return {
-    placeId: String(place.id),
-    name: place.name,
-    location: place.location,
-    costMinorEstimate: known ? place.costMinor * multiplier : null,
-    costKnown: known,
-    averageDistanceMeters: Number.isFinite(averageDistanceMeters) ? Math.round(averageDistanceMeters) : null,
-    explanation,
-  };
-}
-
-function selectHotel(hotels, stops, nights, totalBudgetMinor) {
-  if (!hotels.length) return null;
-  const accommodationBudget = Math.round(totalBudgetMinor * 0.4);
-  const ranked = hotels.map(hotel => {
-    const distances = stops.map(stop => distanceMeters(hotel.location, stop.location)).filter(Number.isFinite);
-    const average = distances.length ? distances.reduce((sum, value) => sum + value, 0) / distances.length : Number.POSITIVE_INFINITY;
-    const stayCost = Number.isInteger(hotel.costMinor) ? hotel.costMinor * nights : null;
-    const overBudget = stayCost === null ? 0 : Math.max(0, stayCost - accommodationBudget);
-    return { hotel, average, stayCost, score: average + overBudget * 2 };
-  }).sort((a, b) => a.score - b.score || (b.hotel.rating || 0) - (a.hotel.rating || 0) || a.hotel.slug.localeCompare(b.hotel.slug));
-  const selected = ranked[0];
-  return recommendation(selected.hotel, selected.average, 'Selected for its strong proximity to the majority of your planned stops.', nights);
-}
-
-function selectRestaurants(restaurants, journeyPlans, totalBudgetMinor) {
-  const used = new Set();
-  const dailyFoodBudget = Math.round(totalBudgetMinor * 0.25 / Math.max(journeyPlans.length, 1));
-  return journeyPlans.flatMap((plan, index) => {
-    if (!plan.orderedStops.length || !restaurants.length) return [];
-    const anchor = plan.orderedStops[Math.floor(plan.orderedStops.length / 2)].location;
-    const available = restaurants.filter(place => !used.has(String(place.id)));
-    const pool = available.length ? available : restaurants;
-    const selected = [...pool].sort((a, b) => {
-      const aOver = Number.isInteger(a.costMinor) ? Math.max(0, a.costMinor - dailyFoodBudget) : 0;
-      const bOver = Number.isInteger(b.costMinor) ? Math.max(0, b.costMinor - dailyFoodBudget) : 0;
-      return aOver - bOver || distanceMeters(a.location, anchor) - distanceMeters(b.location, anchor) || a.slug.localeCompare(b.slug);
-    })[0];
-    used.add(String(selected.id));
-    return [{ day: index + 1, recommendation: recommendation(selected, distanceMeters(selected.location, anchor), 'Selected from the validated catalog near this day’s route.') }];
-  });
-}
-
 function budgetSummary(preferences, hotel, restaurants, journeys) {
   const attraction = journeys.reduce((sum, plan) => sum + plan.estimatedCostMinor, 0);
-  const accommodation = hotel?.costKnown ? hotel.costMinorEstimate : null;
+  const accommodation = preferences.days === 1 ? 0 : hotel?.costMinorEstimate ?? null;
   const restaurantCosts = restaurants.map(item => item.recommendation);
   const foodKnown = restaurantCosts.length === preferences.days && restaurantCosts.every(item => item.costKnown);
   const food = foodKnown ? restaurantCosts.reduce((sum, item) => sum + item.costMinorEstimate, 0) : null;
@@ -204,8 +154,6 @@ function budgetSummary(preferences, hotel, restaurants, journeys) {
 export async function planTrip(input, planningData, { aiRecommendationService = null, routeService = null } = {}) {
   const preferences = normalizeTripPreferences(input);
   const attractions = planningData.places.filter(place => (place.placeType || 'attraction') === 'attraction');
-  const hotels = planningData.places.filter(place => place.placeType === 'hotel');
-  const restaurants = planningData.places.filter(place => place.placeType === 'restaurant');
   const warnings = [];
   let dayDefinitions = rulesDays(preferences);
   let plannerSource = 'rules';
@@ -266,11 +214,13 @@ export async function planTrip(input, planningData, { aiRecommendationService = 
       recommendationWarnings: warnings,
     });
   }
-  const allStops = journeyPlans.flatMap(plan => plan.orderedStops);
-  const hotelRecommendation = selectHotel(hotels, allStops, Math.max(preferences.days - 1, 0), preferences.totalBudgetMinor);
-  if (!hotelRecommendation) warnings.push('No hotel is available in the validated catalog; the daily trip plan is still complete.');
-  const restaurantRecommendations = selectRestaurants(restaurants, journeyPlans, preferences.totalBudgetMinor);
-  if (restaurantRecommendations.length < preferences.days) warnings.push('A validated restaurant could not be matched to every day.');
+  const { hotelRecommendation, restaurantRecommendations } = planHospitality(planningData.places, journeyPlans, preferences);
+  if (preferences.days > 1 && !hotelRecommendation) warnings.push('No verified accommodation is listed for Jerusalem.');
+  if (hotelRecommendation?.preferenceMatch === 'alternative') warnings.push('No verified accommodation matches the selected preference; a catalog alternative is shown.');
+  if (restaurantRecommendations.length < preferences.days) warnings.push(preferences.foodPreference === 'vegetarian'
+    ? 'The Jerusalem catalog does not verify vegetarian meals for every day. Confirm menus before choosing a restaurant.'
+    : 'A verified restaurant could not be matched to every day.');
+  if (restaurantRecommendations.some(item => item.recommendation.preferenceMatch === 'alternative')) warnings.push('No verified restaurants match the selected preference; catalog alternatives are shown.');
   const summary = budgetSummary(preferences, hotelRecommendation, restaurantRecommendations, journeyPlans);
   if (summary.hasUnknownCosts) warnings.push(`Some catalog prices are unknown: ${summary.unknownCostCategories.join(', ')}.`);
   if (summary.remainingBudgetMinor !== null && summary.remainingBudgetMinor < 0) warnings.push('The estimated trip cost exceeds the total budget.');

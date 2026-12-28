@@ -109,15 +109,7 @@ export function revisionJourney(journey: Journey, revision: Revision): Journey {
 export function makeTrip(input: TripInput, liveCatalog?:DiscoveredPlace[]): Trip {
   if (!Number.isInteger(input.days) || input.days < 1 || input.days > 10) throw new Error('Choose between one and ten days.')
   const available = (liveCatalog ?? places).filter(isWalkingPlace)
-  const original = available.find(place => place.categories.includes('hotel'))
-  const nightly = input.hotel === 'budget' ? 220 : input.hotel === 'comfort' ? 450 : 310
-  const hotel = original ? { ...original,cost:liveCatalog ? null : nightly } : null
-  const dining = available.filter(place => liveCatalog ? place.kind === 'restaurant' : place.categories.includes('food'))
-    .sort((a,b) => input.food === 'light' ? (a.cost ?? Infinity) - (b.cost ?? Infinity) : (b.cost ?? -1) - (a.cost ?? -1))
-    .slice(0,3)
-  const stay = input.days === 1 ? 0 : liveCatalog ? null : nightly * (input.days-1)
-  const meals = liveCatalog ? null : dining[0]?.cost != null ? dining[0].cost * input.days : null
-  const dailyBudget = Math.max(0,Math.floor((input.budget - (stay ?? 0) - (meals ?? 0)) / input.days))
+  const dailyBudget = Math.max(0,Math.floor(input.budget / input.days))
   const used = new Set<string>()
   const days = Array.from({ length:input.days }, (_,i): Journey => {
     const themes = Object.keys(categories).filter(theme => theme !== 'hotel') as Preferences['interests']
@@ -132,5 +124,5 @@ export function makeTrip(input: TripInput, liveCatalog?:DiscoveredPlace[]): Trip
     for (const stop of plan.stops) used.add(stop.id)
     return { id:crypto.randomUUID(), title:theme ? categories[theme] : ['Explore Jerusalem','اكتشف القدس'], preferences:startingPreferences, plan, status:'planned', visited:[], skipped:[] }
   })
-  return { id:crypto.randomUUID(), input, days, hotel, dining, costs:{ stay, dining:meals, attractions:days.reduce((total,day) => total + day.plan.cost,0) } }
+  return { id:crypto.randomUUID(), input, days, recommendations:{ hotel:null, dining:[] }, costs:{ stay:input.days===1?0:null, dining:null, attractions:days.reduce((total,day) => total + day.plan.cost,0) } }
 }

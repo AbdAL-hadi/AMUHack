@@ -27,11 +27,18 @@ test('journey preview converts preferences, coordinates, minor currency and AI p
 test('multi-day preview posts catalog allowlist and maps unique stops',async()=>{
  globalThis.fetch=async(url,opt)=>{
    assert.equal(url,'/api/trips/preview')
-   assert.deepEqual(JSON.parse(opt.body).allowedPlaceSlugs,['a-slug','b-slug'])
-   return response({data:{days:[a,b].map((p,i)=>({day:i+1,date:'2026-12-27',theme:'History',interests:['history'],journey:journey(p)})),hotelRecommendation:null,restaurantRecommendations:[],budgetSummary:{estimatedAccommodationCostMinor:null,estimatedFoodCostMinor:null,estimatedAttractionCostMinor:1000},plannerSource:'ai',warnings:[]}})
+   const {allowedPlaceSlugs,accommodationPreference,foodPreference,preferredLanguage}=JSON.parse(opt.body)
+   assert.deepEqual(allowedPlaceSlugs,['a-slug','b-slug'])
+   assert.deepEqual([accommodationPreference,foodPreference,preferredLanguage],['guesthouse','vegetarian','ar'])
+   return response({data:{days:[a,b].map((p,i)=>({day:i+1,date:'2026-12-27',theme:'History',interests:['history'],journey:journey(p)})),
+     hotelRecommendation:{placeId:'catalog-id',name:{en:'Guesthouse',ar:'دار ضيافة'},explanation:'Catalog match.',explanationAr:'مطابق للدليل.',costMinorEstimate:18500,unitCostMinorEstimate:18500,preferenceMatch:'matched'},
+     restaurantRecommendations:[],budgetSummary:{estimatedAccommodationCostMinor:18500,estimatedFoodCostMinor:null,estimatedAttractionCostMinor:1000},plannerSource:'ai',warnings:[]}})
  }
- const trip=await previewTrip({days:2,arrival:'2026-12-27',budget:100,hours:3,hotel:'local',food:'local',interests:['history'],custom:false,themes:[]},catalog,'ar')
+ const trip=await previewTrip({days:2,arrival:'2026-12-27',budget:200,hours:3,hotel:'guesthouse',food:'vegetarian',interests:['history'],custom:false,themes:[]},catalog,'ar')
  assert.equal(trip.days.length,2);assert.equal(trip.costs.attractions,10);assert.equal(trip.plannerSource,'ai')
+ assert.equal(trip.recommendations.hotel.unitCost,185)
+ assert.equal(trip.recommendations.hotel.explanation[1],'مطابق للدليل.')
+ assert.equal(trip.recommendations.hotel.placeId,undefined)
 })
 test('heritage multipart request and bilingual uncertain result',async()=>{
  globalThis.fetch=async(url,opt)=>{

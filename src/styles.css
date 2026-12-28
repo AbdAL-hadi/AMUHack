@@ -160,6 +160,10 @@ html[lang=ar] .page-heading h1{letter-spacing:0}
 .panel h2,.dialog h2{font-size:1.45rem}
 .form-panel{max-width:780px}
 .split-layout,.form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.trip-recommendation{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.trip-recommendation h4{margin:0;color:var(--green);font-size:.9rem}
+.trip-dining{display:grid;gap:12px;padding:0;list-style:none}
+.trip-dining>li{border-block-start:1px solid var(--line);padding-block-start:10px}
 .form-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 label:not(.button){display:grid;gap:5px;color:var(--green);font-size:.89rem;font-weight:700;min-width:0}
 fieldset{border:1px solid var(--line);border-radius:11px;margin:0;padding:12px;min-width:0}

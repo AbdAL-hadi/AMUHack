@@ -9,6 +9,7 @@ const place = (number, overrides = {}) => ({
   name: { ar: `مكان ${number}`, en: `Place ${number}` },
   placeType: 'attraction', category: 'landmark', interests: ['history'], visitMinutes: 30,
   costMinor: 500, currency: 'ILS', openingHours: null, accessibilityStatus: 'unknown',
+  dataMode: 'verified',
   location: { type: 'Point', coordinates: [35.22 + number / 10000, 31.77 + number / 10000] },
   ...overrides,
 });
@@ -91,4 +92,91 @@ test('unknown hospitality costs stay explicit', async () => {
   assert.equal(trip.budgetSummary.estimatedTripCostMinor, null);
   assert.equal(trip.budgetSummary.hasUnknownCosts, true);
   assert.deepEqual(trip.budgetSummary.unknownCostCategories, ['accommodation', 'food']);
+});
+
+const at = (longitude) => ({ type: 'Point', coordinates: [longitude, 31.7704] });
+const nearbyHotel = (id, options) => place(id, { placeType: 'hotel', category: 'hotel', location: at(35.2204), ...options });
+const nearbyMeal = (id, options) => place(id, { placeType: 'restaurant', category: 'restaurant', location: at(35.2204), ...options });
+const hospitalityData = { routeEdges: [], places: [
+  ...attractions,
+  nearbyHotel(41, { costMinor: 30000, rating: 4 }),
+  nearbyHotel(42, { costMinor: 9000, location: at(35.2215), rating: 4 }),
+  nearbyHotel(43, { costMinor: null, currency: null, accommodationType: 'guesthouse' }),
+  nearbyHotel(44, { costMinor: 50000, hotelStars: 4, accommodationType: 'hotel' }),
+  nearbyMeal(51, { costMinor: 2000, rating: 4.5 }),
+  nearbyMeal(52, { costMinor: 2900, cuisineType: { en: 'Regional', ar: 'فلسطيني' } }),
+  nearbyMeal(53, { costMinor: 1800, diningType: 'cafe' }),
+  nearbyMeal(54, { costMinor: null, currency: null, dietaryOptions: ['vegan'] }),
+] };
+
+test('all preferences rank verified metadata in both supported languages', async () => {
+  for (const preferredLanguage of ['en', 'ar']) {
+    for (const [accommodationPreference, foodPreference, hotelId, restaurantId] of [
+      ['automatic', 'automatic', 41, 51],
+      ['budget', 'traditional', 42, 52],
+      ['guesthouse', 'light', 43, 53],
+      ['comfort', 'vegetarian', 44, 54],
+    ]) {
+      const trip = await planTrip({ ...request, preferredLanguage, accommodationPreference, foodPreference }, hospitalityData);
+      const hotel = trip.hotelRecommendation;
+      const meals = trip.restaurantRecommendations;
+      assert.equal(hotel.placeId, place(hotelId).id);
+      assert.equal(meals[0].recommendation.placeId, place(restaurantId).id);
+      if (foodPreference !== 'automatic') assert(meals.every(({ recommendation }) =>
+        recommendation.placeId === place(restaurantId).id && recommendation.preferenceMatch === 'matched'));
+      assert.equal(hotel.preferenceMatch, accommodationPreference === 'automatic' ? 'automatic' : 'matched');
+      for (const recommendation of [hotel, ...meals.map(meal => meal.recommendation)]) {
+        assert.match(recommendation.explanation, /itinerary/);
+        assert.match(recommendation.explanationAr, /مسار/);
+      }
+    }
+  }
+});
+
+test('unavailable preferences keep alternatives explicit and never infer vegetarian suitability', async () => {
+  const unsupported = {
+    ...data, places: [...attractions,
+      nearbyHotel(61, { costMinor: null, currency: null, rating: 5 }),
+      nearbyHotel(62, { accommodationType: 'guesthouse', dataMode: 'demo' }),
+      nearbyHotel(63, { accommodationType: 'guesthouse', location: at(35.45) }),
+      nearbyMeal(64, { cuisineType: { en: 'Hummus and local cuisine', ar: 'محلي' } }),
+    ],
+  };
+  for (const accommodationPreference of ['budget', 'comfort', 'guesthouse']) {
+    const trip = await planTrip({ ...request, accommodationPreference, foodPreference: 'vegetarian' }, unsupported);
+    assert.equal(trip.hotelRecommendation.placeId, place(61).id);
+    assert.equal(trip.hotelRecommendation.preferenceMatch, 'alternative');
+    assert.equal(trip.hotelRecommendation.unitCostMinorEstimate, null);
+    assert.equal(trip.budgetSummary.estimatedTripCostMinor, null);
+    assert.deepEqual(trip.restaurantRecommendations, []);
+    assert(trip.warnings.some(warning => /does not verify vegetarian meals/.test(warning)));
+  }
+  const traditional = await planTrip({ ...request, foodPreference: 'traditional' }, unsupported);
+  assert.equal(traditional.restaurantRecommendations[0].recommendation.preferenceMatch, 'alternative');
+});
+
+test('AI trips pass hospitality preferences to the provider and rank the verified catalog after route planning', async () => {
+  const trip = await planTrip({
+    ...request, days: 2, accommodationPreference: 'guesthouse', foodPreference: 'vegetarian',
+  }, hospitalityData, { aiRecommendationService: { async planTrip({ preferences, candidates }) {
+    assert.equal(preferences.accommodationPreference, 'guesthouse');
+    assert.equal(preferences.foodPreference, 'vegetarian');
+    assert(candidates.every(candidate => candidate.placeType === 'attraction'));
+    return { source: 'ai', result: { days: [
+      { day: 1, placeIds: [attractions[0].id], interests: ['history'] },
+      { day: 2, placeIds: [attractions[1].id], interests: ['history'] },
+    ] } };
+  } } });
+  assert.equal(trip.plannerSource, 'ai');
+  assert.equal(trip.hotelRecommendation.placeId, place(43).id);
+  assert(trip.restaurantRecommendations.every(item => item.recommendation.placeId === place(54).id));
+});
+
+test('one-day trips require no accommodation and invalid preferences fail validation', async () => {
+  const trip = await planTrip({ ...request, days: 1 }, hospitalityData);
+  assert.equal(trip.hotelRecommendation, null);
+  assert.equal(trip.budgetSummary.estimatedAccommodationCostMinor, 0);
+  await assert.rejects(planTrip({ ...request, foodPreference: ['vegetarian'], accommodationPreference: 'luxury' }, hospitalityData),
+    error => error instanceof TripValidationError &&
+      error.errors.some(item => item.field === 'foodPreference') && error.errors.some(item => item.field === 'accommodationPreference'));
 });

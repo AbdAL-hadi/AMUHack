@@ -447,7 +447,7 @@ export function createJourneyRepository(models) {
       // home-v1 is the companion curated catalogue for the real Jerusalem route set.
       if (datasetVersion) query.datasetVersion = datasetVersion === 'real-v1' ? { $in: ['real-v1', 'home-v1'] } : datasetVersion;
       const places = await Place.find(query)
-        .select('_id slug name location placeType category interests visitMinutes costMinor currency openingHours timezone routeOrder datasetVersion accessibilityStatus')
+        .select('_id slug name location placeType category interests visitMinutes costMinor currency openingHours timezone routeOrder datasetVersion accessibilityStatus dataMode rating cuisineType accommodationType hotelStars diningType dietaryOptions')
         .sort({ slug: 1, _id: 1 })
         .lean();
       const placeIds = places.map(place => place._id);
@@ -474,6 +474,13 @@ export function createJourneyRepository(models) {
           timezone: place.timezone,
           routeOrder: place.routeOrder,
           datasetVersion: place.datasetVersion,
+          dataMode: place.dataMode,
+          rating: place.rating,
+          cuisineType: place.cuisineType,
+          accommodationType: place.accommodationType,
+          hotelStars: place.hotelStars,
+          diningType: place.diningType,
+          dietaryOptions: place.dietaryOptions,
           accessibilityStatus: place.accessibilityStatus || 'unknown',
         })),
         routeEdges: edges.map(edge => ({

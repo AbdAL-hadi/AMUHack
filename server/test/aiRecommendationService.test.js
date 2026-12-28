@@ -63,3 +63,19 @@ test('Gemini JSON response contains only a validated candidate selection contrac
   assert.doesNotMatch(prompt.slice(prompt.indexOf('Candidates:')), /coordinates|https?:\/\//i);
   assert.match(prompt, /Return strict JSON only/);
 });
+
+test('Gemini receives both hospitality preferences while the backend retains catalog selection', async () => {
+  let prompt;
+  const service = createAiRecommendationService({ aiProvider: 'gemini', geminiApiKey: 'test-key' }, {
+    fetchImpl: async (_url, options) => {
+      prompt = JSON.parse(options.body).contents[0].parts[0].text;
+      return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ days: [] }) }] } }] });
+    },
+  });
+  await service.planTrip({ candidates, preferences: {
+    days: 2, totalBudgetMinor: 90000, preferredLanguage: 'ar', accommodationPreference: 'guesthouse', foodPreference: 'vegetarian',
+  } });
+  assert.match(prompt, /"accommodationPreference":"guesthouse"/);
+  assert.match(prompt, /"foodPreference":"vegetarian"/);
+  assert.match(prompt, /backend will select accommodation and meals from verified catalog records/);
+});

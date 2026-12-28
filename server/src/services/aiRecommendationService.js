@@ -123,8 +123,8 @@ export function createAiRecommendationService(config = {}, { fetchImpl = globalT
         const prompt = [
           'Return strict JSON only: {"days":[{"day":1,"theme":"Short theme","interests":["history"],"placeIds":["existing-id"]}],"reason":"Short explanation","warnings":[]}.',
           `Create exactly ${preferences.days} days. Use each attraction id at most once. Use only supplied candidate ids. Do not invent facts, prices, routes, coordinates, or places.`,
-          'Group preferences into sensible daily themes; geographic ordering and budget checks will be performed by the backend.',
-          `Trip preferences: ${JSON.stringify({ mode: preferences.mode, interests: preferences.interests, customDays: preferences.customDays, pace: preferences.pace, availableHoursPerDay: preferences.availableHoursPerDay })}.`,
+          'Group preferences into sensible daily themes. Use hospitality preferences as context for the itinerary; the backend will select accommodation and meals from verified catalog records. Return attraction ids only.',
+          `Trip preferences: ${JSON.stringify({ mode: preferences.mode, interests: preferences.interests, customDays: preferences.customDays, pace: preferences.pace, availableHoursPerDay: preferences.availableHoursPerDay, totalBudgetMinor: preferences.totalBudgetMinor, currency: preferences.currency, preferredLanguage: preferences.preferredLanguage, accommodationPreference: preferences.accommodationPreference, foodPreference: preferences.foodPreference })}.`,
           `Candidates: ${JSON.stringify(candidatePayload(candidates.slice(0, maxCandidates)))}`,
         ].join('\n');
         const response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`, {

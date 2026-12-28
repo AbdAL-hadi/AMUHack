@@ -68,12 +68,15 @@ const tripInput = {
 };
 
 test('multi-day trip persists a Trip wrapper and normal owned Journeys without duplicate attractions', async () => {
-  const preview = await request(app).post('/api/trips/preview').send(tripInput).expect(200);
+  const preferences = { ...tripInput, accommodationPreference: 'budget', foodPreference: 'vegetarian' };
+  const preview = await request(app).post('/api/trips/preview').send(preferences).expect(200);
   assert.equal(preview.body.data.days.length, 3);
   assert.equal(preview.body.data.hotelRecommendation.costMinorEstimate, null);
   assert.equal(preview.body.data.budgetSummary.hasUnknownCosts, true);
 
-  const created = await request(app).post('/api/trips').send(tripInput).expect(201);
+  assert.equal(preview.body.data.hotelRecommendation.preferenceMatch, 'alternative');
+  assert.deepEqual(preview.body.data.restaurantRecommendations, []);
+  const created = await request(app).post('/api/trips').send(preferences).expect(201);
   assert.equal(created.body.data.days.length, 3);
   assert.equal(created.body.data.journeyIds.length, 3);
   assert(created.body.data.days.every(day => day.journey?.status === 'planned'));
@@ -87,5 +90,9 @@ test('multi-day trip persists a Trip wrapper and normal owned Journeys without d
   assert.equal(listed.body.meta.count, 1);
   const loaded = await request(app).get(`/api/trips/${created.body.data.id}?sessionId=integration-trip-guest`).expect(200);
   assert.deepEqual(loaded.body.data.journeyIds, created.body.data.journeyIds);
+  assert.equal(loaded.body.data.accommodationPreference, 'budget');
+  assert.equal(loaded.body.data.foodPreference, 'vegetarian');
+  assert.equal(loaded.body.data.hotelRecommendation.preferenceMatch, 'alternative');
+  assert.equal(loaded.body.data.hotelRecommendation.explanationAr, preview.body.data.hotelRecommendation.explanationAr);
   await request(app).get(`/api/trips/${created.body.data.id}?sessionId=someone-else`).expect(404);
 });

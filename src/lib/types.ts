@@ -43,12 +43,19 @@ export interface Journey {
   completedAt?: string; estimatedWalkedKm?: number
 }
 
+export type AccommodationPreference = 'automatic' | 'budget' | 'guesthouse' | 'comfort'
+export type FoodPreference = 'automatic' | 'traditional' | 'light' | 'vegetarian'
 export interface TripInput {
-  arrival: string; days: number; budget: number; hours: number; hotel: string; food: string
+  arrival: string; days: number; budget: number; hours: number; hotel: AccommodationPreference; food: FoodPreference
   interests: Category[]; custom: boolean; themes: Category[]
 }
+export interface TripRecommendation {
+  name: Local; placeId?: string; explanation: Local
+  cost: number | null; unitCost: number | null; preferenceMatch?: 'automatic' | 'matched' | 'alternative'
+}
 export interface Trip {
-  id: string; input: TripInput; days: Journey[]; hotel: DiscoveredPlace | null; dining: DiscoveredPlace[]
+  id: string; input: TripInput; days: Journey[]; hotel?: DiscoveredPlace | null; dining?: DiscoveredPlace[]
+  recommendations?: { hotel: TripRecommendation | null; dining: { day: number; recommendation: TripRecommendation }[] }
   plannerSource?:'ai'|'rules'; warnings?:string[]
   costs: { stay: number | null; dining: number | null; attractions: number }
 }

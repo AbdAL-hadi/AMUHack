@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import {
+  ACCOMMODATION_PREFERENCES,
   ACCESSIBILITY_STATUSES,
   AVAILABILITY_STATUSES,
   CONTENT_LANGUAGES,
@@ -8,6 +9,7 @@ import {
   DATA_MODES,
   EVENT_CATEGORIES,
   EVENT_STATUSES,
+  FOOD_PREFERENCES,
   JOURNEY_PACES,
   JOURNEY_STATUSES,
   LOCAL_IMPACT_CATEGORIES,
@@ -348,6 +350,10 @@ export function createPlaceSchema() {
     websiteUrl: nullableText,
     bookingUrl: nullableText,
     cuisineType: { type: localizedTextSchema, default: null },
+    accommodationType: { type: String, enum: ['hotel', 'guesthouse', 'hostel', 'other'], default: null },
+    hotelStars: { type: Number, min: 1, max: 5, validate: value => value == null || Number.isInteger(value), default: null },
+    diningType: { type: String, enum: ['restaurant', 'cafe', 'light_meals'], default: null },
+    dietaryOptions: { type: [{ type: String, enum: ['vegetarian', 'vegan'] }], default: [] },
     amenities: { type: [String], default: [] },
     timezone: requiredText,
     operationalSourceId: { type: Schema.Types.ObjectId, ref: 'Source', default: null },
@@ -568,6 +574,9 @@ export function createTripSchema() {
     costKnown: { type: Boolean, required: true, default: false },
     averageDistanceMeters: { type: Number, default: null, min: 0 },
     explanation: requiredText,
+    explanationAr: nullableText,
+    preferenceMatch: { type: String, enum: ['automatic', 'matched', 'alternative'] },
+    unitCostMinorEstimate: { type: Number, default: null, min: 0 },
   }, { _id: false });
   const restaurantSchema = new Schema({
     day: { type: Number, required: true, min: 1, max: 10 },
@@ -605,6 +614,8 @@ export function createTripSchema() {
     totalBudgetMinor: { type: Number, required: true, min: 0, validate: Number.isInteger },
     currency: { type: String, required: true, trim: true, uppercase: true, default: 'ILS', match: /^[A-Z]{3}$/ },
     planningMode: { type: String, required: true, enum: TRIP_PLANNING_MODES },
+    accommodationPreference: { type: String, enum: ACCOMMODATION_PREFERENCES, default: 'automatic' },
+    foodPreference: { type: String, enum: FOOD_PREFERENCES, default: 'automatic' },
     interests: { type: [{ type: String, enum: PLACE_INTERESTS }], required: true },
     dailyPreferences: { type: [dailyPreferenceSchema], default: [] },
     availableHoursPerDay: { type: Number, required: true, min: 0.5, max: 24 },

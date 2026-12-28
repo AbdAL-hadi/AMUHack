@@ -46,3 +46,20 @@ test('MongoDB uses system DNS unless an explicit list of resolver IPs is supplie
   assert.deepEqual(readConfig({ ...env, MONGODB_DNS_SERVERS: '127.0.0.1, ::1' }).mongoDnsServers, ['127.0.0.1', '::1']);
   assert.throws(() => readConfig({ ...env, MONGODB_DNS_SERVERS: 'invalid.example' }), /Invalid MONGODB_DNS_SERVERS/);
 });
+
+test('Render enables the production frontend and secure cookies on the supplied port and public origins', () => {
+  const env = { MONGODB_URI: 'mongodb://localhost/test', PORT: '13200', HOST: '127.0.0.1',
+    RENDER: 'true', RENDER_EXTERNAL_URL: 'https://palestinepath.onrender.com/',
+    CORS_ORIGIN: 'https://palestinepath.example', AUTH_COOKIE_SECURE: 'false' };
+  const config = readConfig(env);
+  assert.equal(config.host, '0.0.0.0');
+  assert.equal(config.port, 13200);
+  assert.equal(config.serveFrontend, true);
+  assert.equal(config.secureCookies, true);
+  assert.deepEqual(config.clientOrigins, ['https://palestinepath.example', 'https://palestinepath.onrender.com']);
+  const local = readConfig({ MONGODB_URI: env.MONGODB_URI });
+  assert.equal(local.host, '127.0.0.1');
+  assert.equal(local.serveFrontend, false);
+  assert.equal(local.secureCookies, false);
+  assert.throws(() => readConfig({ ...env, RENDER_EXTERNAL_URL: 'https://palestinepath.onrender.com/path' }), /Invalid RENDER_EXTERNAL_URL/);
+});

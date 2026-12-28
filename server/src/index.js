@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createVoiceRelay } from './services/voiceRelay.js';
 import { readConfig } from './config.js';
 import { createDatabase } from './db.js';
@@ -24,7 +25,17 @@ import { createNationalLandmarkRepository } from './services/nationalLandmarks.j
 import { createTeamCatalogRepository } from './services/teamCatalogService.js';
 
 let config;
-try { config = readConfig(); } catch (error) {
+let frontendDirectory;
+try {
+  config = readConfig();
+  if (config.serveFrontend) {
+    const dist = new URL('../../dist/', import.meta.url);
+    if (!statSync(new URL('index.html', dist), { throwIfNoEntry: false })?.isFile()) {
+      throw new Error('Missing dist/index.html. Run npm run build from the project root before starting the production server.');
+    }
+    frontendDirectory = fileURLToPath(dist);
+  }
+} catch (error) {
   console.error(error.message);
   process.exit(1);
 }
@@ -36,7 +47,8 @@ const app = createApp({
   isDatabaseReady: () => database.isReady(),
   authRepository: createAuthRepository(database.models),
   secureCookies: config.secureCookies,
-  clientOrigin: config.clientOrigin,
+  clientOrigins: config.clientOrigins,
+  frontendDirectory,
   placeRepository,
   journeyRepository: createJourneyRepository(database.models),
   tripRepository: createTripRepository(database.models),

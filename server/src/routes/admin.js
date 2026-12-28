@@ -61,39 +61,40 @@ function requireAdminToken(adminApiToken) {
 export function createAdminRouter({ isDatabaseReady, adminRepository, eventRepository = null, communityRepository = null, adminApiToken = '' }) {
   const router = express.Router();
 
+  router.use(requireRole('admin'));
   router.use(async (_req, res, next) => {
     if (!await requireDatabase(isDatabaseReady, res)) return;
     next();
   });
 
-  router.get('/communities', requireRole('admin'), async (req, res) => {
+  router.get('/communities', async (req, res) => {
     const page = Number(req.query.page || 1);
     const limit = Number(req.query.limit || 20);
     if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 50) return error(res, 400, 'INVALID_COMMUNITY_FILTER', 'Invalid community pagination');
     if (req.query.category && !COMMUNITY_CATEGORIES.includes(req.query.category)) return error(res, 400, 'INVALID_COMMUNITY_FILTER', 'Invalid community category');
     return res.status(200).json(await communityRepository.listAdmin({ page, limit, category: req.query.category, q: req.query.q?.trim() || undefined, isActive: req.query.isActive === undefined ? undefined : req.query.isActive === 'true' }));
   });
-  router.get('/guides', requireRole('admin'), async (req, res) => res.status(200).json(await communityRepository.listAdminGuides({ communityId: req.query.communityId })));
-  router.post('/communities', requireRole('admin'), async (req, res) => sendCommunityResult(res, await communityRepository.createCommunity(req.body, req.auth.userId), 201));
-  router.patch('/communities/:id', requireRole('admin'), async (req, res) => {
+  router.get('/guides', async (req, res) => res.status(200).json(await communityRepository.listAdminGuides({ communityId: req.query.communityId })));
+  router.post('/communities', async (req, res) => sendCommunityResult(res, await communityRepository.createCommunity(req.body, req.auth.userId), 201));
+  router.patch('/communities/:id', async (req, res) => {
     if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_COMMUNITY_ID', 'Invalid community id');
     return sendCommunityResult(res, await communityRepository.updateCommunity(req.params.id, req.body));
   });
-  router.delete('/communities/:id', requireRole('admin'), async (req, res) => {
+  router.delete('/communities/:id', async (req, res) => {
     if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_COMMUNITY_ID', 'Invalid community id');
     return sendCommunityResult(res, await communityRepository.deleteCommunity(req.params.id));
   });
-  router.post('/guides', requireRole('admin'), async (req, res) => sendCommunityResult(res, await communityRepository.createGuide(req.body, req.auth.userId), 201));
-  router.patch('/guides/:id', requireRole('admin'), async (req, res) => {
+  router.post('/guides', async (req, res) => sendCommunityResult(res, await communityRepository.createGuide(req.body, req.auth.userId), 201));
+  router.patch('/guides/:id', async (req, res) => {
     if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_GUIDE_ID', 'Invalid guide id');
     return sendCommunityResult(res, await communityRepository.updateGuide(req.params.id, req.body));
   });
-  router.delete('/guides/:id', requireRole('admin'), async (req, res) => {
+  router.delete('/guides/:id', async (req, res) => {
     if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_GUIDE_ID', 'Invalid guide id');
     return sendCommunityResult(res, await communityRepository.deleteGuide(req.params.id));
   });
 
-  router.get('/events', requireRole('admin'), async (req, res) => {
+  router.get('/events', async (req, res) => {
     const page = Number(req.query.page || 1);
     const limit = Number(req.query.limit || 20);
     if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 50) return error(res, 400, 'INVALID_EVENT_FILTER', 'Invalid event pagination');
@@ -106,17 +107,17 @@ export function createAdminRouter({ isDatabaseReady, adminRepository, eventRepos
     });
     return res.status(200).json(result);
   });
-  router.post('/events', requireRole('admin'), async (req, res) => sendEventResult(res, await eventRepository.create(req.body, req.auth.userId), 201));
-  router.patch('/events/:id', requireRole('admin'), async (req, res) => {
+  router.post('/events', async (req, res) => sendEventResult(res, await eventRepository.create(req.body, req.auth.userId), 201));
+  router.patch('/events/:id', async (req, res) => {
     if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_EVENT_ID', 'Invalid event id');
     return sendEventResult(res, await eventRepository.update(req.params.id, req.body));
   });
-  router.delete('/events/:id', requireRole('admin'), async (req, res) => {
+  router.delete('/events/:id', async (req, res) => {
     if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_EVENT_ID', 'Invalid event id');
     return sendEventResult(res, await eventRepository.delete(req.params.id));
   });
   for (const [action, status] of [['publish', 'published'], ['cancel', 'cancelled'], ['archive', 'archived']]) {
-    router.post(`/events/:id/${action}`, requireRole('admin'), async (req, res) => {
+    router.post(`/events/:id/${action}`, async (req, res) => {
       if (!validObjectId(req.params.id)) return error(res, 400, 'INVALID_EVENT_ID', 'Invalid event id');
       return sendEventResult(res, await eventRepository.setStatus(req.params.id, status));
     });

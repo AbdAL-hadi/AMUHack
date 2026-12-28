@@ -1,0 +1,2 @@
+# The original model manifest verifies exact bytes on every platform.
+/public/models/jerusalem-old-city-optimized/** -text

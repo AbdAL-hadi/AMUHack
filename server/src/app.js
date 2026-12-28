@@ -1,4 +1,5 @@
 import express from 'express';
+import { extname } from 'node:path';
 import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createFeedRouter } from './routes/feed.js';
@@ -19,17 +20,21 @@ import { createNationalLandmarksRouter } from './routes/nationalLandmarks.js';
 import { createCatalogRouter } from './routes/catalog.js';
 import { createOptionalAuthMiddleware } from './middleware/auth.js';
 
-export function createApp({ voiceTicket, isDatabaseReady, authRepository = null, secureCookies = false, clientOrigin = '', placeRepository = {}, journeyRepository = {}, tripRepository = {}, passportRepository = {}, feedRepository = {}, guideRouteRepository = {}, guideSessionRepository = {}, eventRepository = {}, communityRepository = {}, mediaStorage = null, adminRepository = {}, routeService = {}, heritageVisionService = null, productVisionService = null, fairPriceService = null, aiRecommendationService = null, adminApiToken = '', catalogRepository = null, nationalLandmarkRepository = null }) {
+function notFound(_req, res) {
+  res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+}
+
+export function createApp({ voiceTicket, isDatabaseReady, authRepository = null, secureCookies = false, clientOrigin = '', clientOrigins = clientOrigin ? [clientOrigin.replace(/\/+$/, '')] : [], frontendDirectory, placeRepository = {}, journeyRepository = {}, tripRepository = {}, passportRepository = {}, feedRepository = {}, guideRouteRepository = {}, guideSessionRepository = {}, eventRepository = {}, communityRepository = {}, mediaStorage = null, adminRepository = {}, routeService = {}, heritageVisionService = null, productVisionService = null, fairPriceService = null, aiRecommendationService = null, adminApiToken = '', catalogRepository = null, nationalLandmarkRepository = null }) {
   const app = express();
   app.disable('x-powered-by');
 
-  const allowedOrigin = String(clientOrigin || '').replace(/\/+$/, '');
-  app.use((req, res, next) => {
+  const allowedOrigins = new Set(clientOrigins);
+  app.use('/api', (req, res, next) => {
     const origin = req.headers.origin;
-    if (origin && allowedOrigin && origin === allowedOrigin) {
+    if (allowedOrigins.size) res.vary('Origin');
+    if (origin && allowedOrigins.has(origin)) {
       res.set('Access-Control-Allow-Origin', origin);
       res.set('Access-Control-Allow-Credentials', 'true');
-      res.set('Vary', 'Origin');
     }
     if (req.method === 'OPTIONS') {
       res.set('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
@@ -41,7 +46,7 @@ export function createApp({ voiceTicket, isDatabaseReady, authRepository = null,
   });
 
   app.use(express.json({ limit: '32kb' }));
-  app.use(createOptionalAuthMiddleware(authRepository));
+  app.use('/api', createOptionalAuthMiddleware(authRepository));
 
   if (voiceTicket) app.post('/api/voice/ticket', voiceTicket);
   app.get('/api/health', async (_req, res) => {
@@ -72,9 +77,17 @@ export function createApp({ voiceTicket, isDatabaseReady, authRepository = null,
   app.use('/api/guides', createGuidesRouter({ isDatabaseReady, communityRepository }));
   app.use('/api/admin', createAdminRouter({ isDatabaseReady, adminRepository, eventRepository, communityRepository, adminApiToken }));
 
-  app.use((_req, res) => {
-    res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
-  });
+  app.use('/api', notFound);
+  if (frontendDirectory) {
+    app.use(express.static(frontendDirectory, { index: false, redirect: false }));
+    app.get(/.*/, (req, res, next) => {
+      const pathname = req.path;
+      const staticPath = extname(pathname) || /\/(?:\.|%2e)/i.test(pathname) || /^\/(?:assets|models|images|fonts)(?:\/|$)/i.test(pathname);
+      if (staticPath || !req.accepts('html')) return next();
+      res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: frontendDirectory });
+    });
+  }
+  app.use(notFound);
   app.use((error, _req, res, _next) => {
     if (error?.code === 11000) {
       return res.status(409).json({ error: { code: 'DUPLICATE_RESOURCE', message: 'Resource already exists' } });

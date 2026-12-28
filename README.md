@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Start the API separately using the [backend setup](server/README.md). Vite forwards `/api` to `http://127.0.0.1:3001` by default. Open the local URL printed by Vite. On Windows with a restrictive PowerShell execution policy, use `npm.cmd`. For a production build, run `npm run build`. A deployed static host must serve `index.html` for application routes and forward `/api`, or set a separate API origin at build time.
+Start the API separately using the [backend setup](server/README.md). Vite forwards `/api` to `http://127.0.0.1:3001` by default. Open the local URL printed by Vite. On Windows with a restrictive PowerShell execution policy, use `npm.cmd`. For a production build, run `npm run build`. Express can serve the build, API, and voice relay together. [Render deployment setup](docs/RENDER.md)
 
 ## Demo walkthrough
 

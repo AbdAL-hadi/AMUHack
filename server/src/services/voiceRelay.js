@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {isIP} from 'node:net'
 import {WebSocketServer,WebSocket} from 'ws'
 import {hashSessionToken,readAuthCookie} from './authService.js'
 import {connectLive,liveConfig,voices} from './liveGuide.js'
@@ -10,15 +11,22 @@ const quota=e=>/quota|resource.exhausted|429|rate.limit/i.test(String(e?.reason|
 
 export function createVoiceRelay({config,repository,Event,connect=connectLive,maxMs=300000}){
   const lookup=createKnowledge(repository,Event)
-  const origins=new Set(config.clientOrigin?[config.clientOrigin.replace(/\/$/,'')]:
+  const configuredOrigins=config.clientOrigins?.filter(Boolean) || [config.clientOrigin?.replace(/\/$/,'')].filter(Boolean)
+  const origins=new Set(configuredOrigins.length||config.onRender ? configuredOrigins :
     ['http://localhost:5174','http://127.0.0.1:5174','http://localhost:5173','http://127.0.0.1:5173'])
+  function clientIp(req){
+    // Use the address appended by the ingress proxy on both ticket and upgrade requests.
+    const header=req.headers['x-forwarded-for']
+    const forwarded=config.onRender&&typeof header==='string' ? header.split(',').at(-1).trim() : ''
+    return isIP(forwarded) ? forwarded : req.socket.remoteAddress
+  }
   const tickets=new Map(),rates=new Map(),active=new Set()
   const wss=new WebSocketServer({noServer:true,maxPayload:8192,perMessageDeflate:false})
   function ticket(req,res){
     if(!origins.has(req.headers.origin)) return res.sendStatus(403)
     if(readAuthCookie(req.headers.cookie)&&!req.auth?.userId)return res.sendStatus(401)
     if(!config.geminiApiKey) return res.sendStatus(503)
-    const now=Date.now(),ip=req.socket.remoteAddress
+    const now=Date.now(),ip=clientIp(req)
     for(const [k,r] of rates) if(r.until<now) rates.delete(k)
     for(const [k,r] of tickets) if(r.until<now) tickets.delete(k)
     const rate=rates.get(ip)||{until:now+60000,n:0}
@@ -32,7 +40,7 @@ export function createVoiceRelay({config,repository,Event,connect=connectLive,ma
   function attach(server){
     server.on('upgrade',(req,socket,head)=>{
       const id=nonce(req),t=tickets.get(id)
-      if(req.url!=='/api/voice/live'||!t||t.origin!==req.headers.origin||t.ip!==req.socket.remoteAddress||
+      if(req.url!=='/api/voice/live'||!t||t.origin!==req.headers.origin||t.ip!==clientIp(req)||
         t.owner!==owner(req)||t.until<Date.now()||active.size>=2){
         socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
         return

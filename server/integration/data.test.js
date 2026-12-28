@@ -7,6 +7,7 @@ import { createApp } from '../src/app.js';
 import { demoPlaces, DEMO_DATASET_VERSION } from '../src/data/demoDataset.js';
 import { createDatabase } from '../src/db.js';
 import { createAdminRepository } from '../src/repositories/adminRepository.js';
+import { createAuthRepository } from '../src/repositories/authRepository.js';
 import { createJourneyRepository } from '../src/repositories/journeyRepository.js';
 import { createPassportRepository } from '../src/repositories/passportRepository.js';
 import { createPlaceRepository } from '../src/repositories/placeRepository.js';
@@ -316,11 +317,24 @@ test('passport tracks visited stops, completion stamps, challenges, and local im
 });
 
 test('admin manages places, route edges, and data quality', async () => {
-  const summary = await request(app).get('/api/admin/summary').expect(200);
+  const adminApp = createApp({
+    isDatabaseReady: () => database.isReady(),
+    adminRepository: createAdminRepository(database.models),
+    authRepository: createAuthRepository(database.models),
+  });
+  const admin = request.agent(adminApp);
+  const registered = await admin.post('/api/auth/register').send({
+    displayName: 'Local Admin Fixture', email: 'data-admin@example.test', password: 'test password for admin fixture',
+  }).expect(201);
+  await request(adminApp).get('/api/admin/summary').expect(401);
+  await admin.get('/api/admin/summary').expect(403);
+  await database.models.User.updateOne({ _id: registered.body.data.id }, { $set: { role: 'admin' } });
+
+  const summary = await admin.get('/api/admin/summary').expect(200);
   assert(summary.body.data.totalPlaces >= 5);
-  const quality = await request(app).get('/api/admin/quality').expect(200);
+  const quality = await admin.get('/api/admin/quality').expect(200);
   assert(Number.isInteger(quality.body.data.warningsCount));
-  const list = await request(app).get('/api/admin/places').expect(200);
+  const list = await admin.get('/api/admin/places').expect(200);
   assert(list.body.data.some(place => place.slug === 'demo-market-lane'));
 
   const payload = {
@@ -342,17 +356,17 @@ test('admin manages places, route edges, and data quality', async () => {
     published: false,
     guideContent: { language: 'en', shortText: 'Admin guide short text.', detailedText: 'Admin guide story text.' },
   };
-  const created = await request(app).post('/api/admin/places').send(payload).expect(201);
+  const created = await admin.post('/api/admin/places').send(payload).expect(201);
   assert.equal(created.body.data.slug, payload.slug);
-  await request(app).post('/api/admin/places').send(payload).expect(409);
-  const updated = await request(app).patch(`/api/admin/places/${created.body.data.id}`).send({ visitMinutes: 22, guideStoryText: 'Updated story.' }).expect(200);
+  await admin.post('/api/admin/places').send(payload).expect(409);
+  const updated = await admin.patch(`/api/admin/places/${created.body.data.id}`).send({ visitMinutes: 22, guideStoryText: 'Updated story.' }).expect(200);
   assert.equal(updated.body.data.visitMinutes, 22);
-  const published = await request(app).patch(`/api/admin/places/${created.body.data.id}/publish`).send({ published: true }).expect(200);
+  const published = await admin.patch(`/api/admin/places/${created.body.data.id}/publish`).send({ published: true }).expect(200);
   assert.equal(published.body.data.published, true);
 
   const adminPlace = await database.models.Place.findOne({ slug: payload.slug }).lean();
   const existingPlace = await database.models.Place.findOne({ slug: 'demo-viewpoint' }).lean();
-  const route = await request(app).post('/api/admin/routes').send({
+  const route = await admin.post('/api/admin/routes').send({
     fromPlaceId: existingPlace._id.toString(),
     toPlaceId: adminPlace._id.toString(),
     walkingMinutes: 6,
@@ -361,13 +375,13 @@ test('admin manages places, route edges, and data quality', async () => {
     accessibilityNotes: 'Admin route note.',
   }).expect(201);
   assert.equal(route.body.data.walkingMinutes, 6);
-  await request(app).patch(`/api/admin/routes/${route.body.data.id}`).send({ walkingMinutes: 7 }).expect(200);
-  await request(app).delete(`/api/admin/routes/${route.body.data.id}`).expect(200);
+  await admin.patch(`/api/admin/routes/${route.body.data.id}`).send({ walkingMinutes: 7 }).expect(200);
+  await admin.delete(`/api/admin/routes/${route.body.data.id}`).expect(200);
 
-  const archived = await request(app).delete(`/api/admin/places/${created.body.data.id}`).expect(200);
+  const archived = await admin.delete(`/api/admin/places/${created.body.data.id}`).expect(200);
   assert.equal(archived.body.data.archived, true);
-  await request(app).patch('/api/admin/places/not-an-id').send({}).expect(400);
-  await request(app).patch(`/api/admin/places/${new mongoose.Types.ObjectId()}`).send({ visitMinutes: 5 }).expect(404);
+  await admin.patch('/api/admin/places/not-an-id').send({}).expect(400);
+  await admin.patch(`/api/admin/places/${new mongoose.Types.ObjectId()}`).send({ visitMinutes: 5 }).expect(404);
 });
 
 test('home catalog place slugs return distinct details and sources', async () => {

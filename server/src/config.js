@@ -20,13 +20,31 @@ function mongoDnsServers(value) {
   return Object.freeze(servers);
 }
 
+function browserOrigin(value, name) {
+  if (!value?.trim()) return '';
+  let url;
+  try { url = new URL(value); } catch { /* report the setting name without echoing its value */ }
+  if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.pathname !== '/' || url.search || url.hash) {
+    throw new Error(`Invalid ${name}: expected an HTTP(S) origin`);
+  }
+  return url.origin;
+}
+
 export function readConfig(env = process.env) {
   const mongoUri = env.MONGODB_URI;
   if (!mongoUri || !/^mongodb(?:\+srv)?:\/\//.test(mongoUri)) {
     throw new Error('Set MONGODB_URI in server/.env (see server/.env.example)');
   }
+  const onRender = env.RENDER === 'true';
+  const production = env.NODE_ENV === 'production';
+  const clientOrigin = browserOrigin(env.CORS_ORIGIN || env.CLIENT_ORIGIN, 'CORS_ORIGIN or CLIENT_ORIGIN');
+  const renderOrigin = browserOrigin(env.RENDER_EXTERNAL_URL, 'RENDER_EXTERNAL_URL');
+  const clientOrigins = Object.freeze([...new Set([clientOrigin, renderOrigin].filter(Boolean))]);
   return Object.freeze({
-    host: env.HOST || '127.0.0.1',
+    onRender,
+    serveFrontend: onRender || production,
+    host: onRender ? '0.0.0.0' : env.HOST || '127.0.0.1',
     port: positiveInteger(env.PORT, 3001, 'PORT', 65535),
     mongoUri,
     mongoDnsServers: mongoDnsServers(env.MONGODB_DNS_SERVERS),
@@ -34,8 +52,8 @@ export function readConfig(env = process.env) {
     mongoTimeoutMs: positiveInteger(env.MONGODB_TIMEOUT_MS, 2000, 'MONGODB_TIMEOUT_MS', 10000),
     mongoRetryMs: positiveInteger(env.MONGODB_RETRY_MS, 3000, 'MONGODB_RETRY_MS', 60000),
     adminApiToken: env.ADMIN_API_TOKEN || '',
-    clientOrigin: String(env.CORS_ORIGIN || env.CLIENT_ORIGIN || '').replace(/\/+$/, ''),
-    secureCookies: env.AUTH_COOKIE_SECURE === 'true' || env.NODE_ENV === 'production',
+    clientOrigins,
+    secureCookies: onRender || production || env.AUTH_COOKIE_SECURE === 'true',
     mediaProvider: env.MEDIA_PROVIDER || 'cloudinary',
     cloudinaryCloudName: env.CLOUDINARY_CLOUD_NAME || '',
     cloudinaryApiKey: env.CLOUDINARY_API_KEY || '',

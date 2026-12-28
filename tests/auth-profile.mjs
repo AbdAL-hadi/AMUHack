@@ -6,7 +6,6 @@ import {resolve} from 'node:path'
 import {createApp} from '../server/src/app.js'
 import {createDatabase} from '../server/src/db.js'
 const require=createRequire(resolve('server/package.json'))
-const express=require('express')
 const {MongoMemoryServer}=require('mongodb-memory-server')
 // Only the fresh ephemeral instance below is used, including for role and expiry fixtures.
 const mongo=await MongoMemoryServer.create()
@@ -14,16 +13,12 @@ const db=createDatabase({mongoUri:mongo.getUri('phase1_browser'),mongoTimeoutMs:
 let server,browser,p
 try {
  await db.start()
- const options={isDatabaseReady:()=>db.isReady()}
+ const options={isDatabaseReady:()=>db.isReady(),frontendDirectory:resolve('dist')}
  for (const key of ['auth','passport','journey','feed','place']) {
    const {['create'+key[0].toUpperCase()+key.slice(1)+'Repository']:create}=await import('../server/src/repositories/'+key+'Repository.js')
    options[key+'Repository']=create(db.models)
  }
- const web=express()
- web.use(express.static('dist'))
- web.use((req,res,next)=>req.path.startsWith('/api/')?next():res.sendFile(resolve('dist/index.html')))
- web.use(createApp(options))
- server=web.listen(0,'127.0.0.1')
+ server=createApp(options).listen(0,'127.0.0.1')
  await once(server,'listening')
  const url='http://127.0.0.1:'+server.address().port
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge',headless:true})

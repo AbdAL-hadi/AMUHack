@@ -1,3 +1,4 @@
+import { guideVoice, saveGuideVoice } from '../lib/translation'
 import {useEffect,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {AudioLines,Captions,MapPin,Mic,MicOff,Phone,PhoneOff,Send} from 'lucide-react'
@@ -34,7 +35,7 @@ export default function VoiceAssistant(){
   const app=useApp()
   const {lang,t}=useLanguage()
   const [language,setLanguage]=useState<Lang>(lang)
-  const [voice,setVoice]=useState('Kore')
+  const [voice,setVoice]=useState<string>(guideVoice)
   const [phase,setPhase]=useState<Phase>('ready')
   const [error,setError]=useState('')
   const [muted,setMuted]=useState(false)
@@ -145,7 +146,7 @@ export default function VoiceAssistant(){
           <label>{t('Language','اللغة')}<select value={language} onChange={e=>setLanguage(e.target.value as Lang)}>
             <option value="ar">العربية</option><option value="en">English</option>
           </select></label>
-          <label>{t('Voice','الصوت')}<select value={voice} onChange={e=>setVoice(e.target.value)}>
+          <label>{t('Voice','الصوت')}<select value={voice} onChange={e=>{saveGuideVoice(e.target.value); setVoice(e.target.value)}}>
             <option value="Kore">{t('Kore · Clear','Kore · واضح')}</option>
             <option value="Puck">{t('Puck · Lively','Puck · حيوي')}</option>
           </select></label>

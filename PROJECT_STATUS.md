@@ -8,6 +8,39 @@ Baseline on main at [AMUHack a89c908](https://github.com/AbdAL-hadi/AMUHack/tree
 
 ## Current Phase
 
+### Independent synchronization audit - 2026-12-28
+
+Local `feature/ai-voice-guide` points to `8c1723a`, exactly the GitHub `final-integration` commit. Local `main` equals remote `main`. Direct Git fetch failed twice (DNS). Two GitHub API inventories confirmed the same eight heads. Each full SHA matched the existing origin tracking ref, passed git merge-base --is-ancestor against HEAD and was compared by git diff. No fast-forward needed. No merge, commit or push performed.
+
+| Remote branch | SHA | Remote commits missing | Local HEAD ahead | Changed paths to HEAD |
+| --- | --- | ---: | ---: | ---: |
+| main | d658bd3 | 0 | 3 | 3 |
+| Backend | f4b10d8 | 0 | 12 | 47 |
+| feature/auth-profile-integration | eb9f777 | 0 | 10 | 40 |
+| feature/ai-voice-guide | 6903b06 | 0 | 9 | 24 |
+| feature/connected-ai-features | d1cd152 | 0 | 4 | 3 |
+| feature/hospitality-fair-price-data | a94c1b6 | 0 | 16 | 158 |
+| tourism-dataset | 3d45185 | 0 | 10 | 46 |
+| final-integration | 8c1723a | 0 | 0 | 0 |
+
+All five PRs merged into main. Verified each PR head in its merge and each merge in local main. #1 hospitality bf3d4c6, #2 landmarks 16a2c71, #3 auth fdf6f0f, #4 voice a27d4f6, #5 AI d658bd3. None open or closed unmerged. Beyond main are d2abb9a, 497bbca and 8c1723a adding server/src/scripts/liveSmoke.js, server/test/smokeWorkflow.test.js and FINAL_INTEGRATION.md. No local-only commits. All 191 tracked paths present, no unresolved merges or missing tracked videos. Only this tracked status file differs. Untracked review copy matches the 200-row raw dataset after line-ending normalization.
+
+Verified auth.ts, liveGuide.js (Jerusalem pronunciation prompt), guideCall.ts (four-frame interruption), voiceRelay.js, liveAi.ts, api.ts, teamPriceMatching.js, InteractiveMap.tsx and Mongoose wiring. The day/trip planners support remote preview, but saves are local and the separate walking adapter still returns null. No claim of end-to-end live service coverage.
+
+Both manifest/lock pairs match the latest integration. All 13 frontend and 8 server direct dependencies match installed lock versions. Both offline npm ls checks and git fsck passed. Raw and voice datasets each have 200 unique matching IDs, no orphan raw parents, 32 coordinate pairs and zero routing permissions. Hospitality/price files have 10/20/15/30 unique IDs respectively for hotels, restaurants, shops and prices.
+
+Node 24.24.0 passed TypeScript and Vite production build (large bundle warnings). Server tests passed 100/100 serially after a port-conflict test timed out in parallel. MongoDB integration passed 68/68 in isolated temporary databases including auth/authorization/profile 14/14. Re-runs of those 14 and the seven voice tests plus isolated smoke passed. Frontend AI adapters passed 4/4. Provider responses simulated. No paid calls or live microphone tests. Edge exited during Playwright launch before auth and voice browser assertions (Crashpad pipe error). Recheck both in a working desktop browser.
+
+Local server/.env remains ignored, with a nonempty Gemini key. No credentials printed or sent for testing. No team or persistent DB writes requested. The phase15 database directory retained 108 WiredTiger .wt files with the same total size. Read-only connection to loopback port 27175 timed out, so existing account and record counts remain unconfirmed. Recheck local DB connectivity before the next live demo. Earlier notes below describe prior snapshots.
+
+### Team synchronization after Phase 2A
+
+- Fetched all remote branches on 2026-12-27. `origin/main` advanced from `a89c908` to `d658bd3` through PR #5, `feature/connected-ai-features`. The update is now fast-forwarded into the local `feature/ai-voice-guide` branch.
+- `feature/connected-ai-features` connected the inherited journey/trip planners and heritage/fair-price scanners to the TypeScript UI. It added `src/lib/liveAi.ts`, conservative team price matching, related API route changes, UI updates, and regression tests. Its merge commit is `d658bd3`.
+- `final-integration` was also fast-forwarded locally from `d658bd3` to `8c1723a`. It adds `FINAL_INTEGRATION.md`, `server/src/scripts/liveSmoke.js`, and `server/test/smokeWorkflow.test.js`. The smoke workflow covers catalog, both planners, image upload, and the voice relay.
+- The local branch is now at `8c1723a`, nine commits ahead of the remote `origin/feature/ai-voice-guide`. These fetched changes have not been pushed to that feature branch in this synchronization step. The untracked local review folder remains untouched.
+- Production build passed after synchronization. Server tests passed `100/100`, including the new smoke workflow. The existing ThreeScene bundle-size warning remains.
+
 [تقرير عمل 27 كانون الأول 2026 بالعربية](docs/QudsPath-2026-12-27.md) يوثّق الحسابات وتشغيل المشروع ومراجعة البيانات والمكالمات واختبارات اللهجة والمقاطعة.
 
 فرع التسليم [feature/ai-voice-guide](https://github.com/AbdAL-hadi/AMUHack/tree/feature/ai-voice-guide) مبني على eb9f777. يشمل ملفات التطبيق والاختبارات ونسخة المعرفة والتوثيق. تبقى نسخة المراجعة الخام وملفات البيئة وبيانات التشغيل محلية. تشير ملاحظات المراحل السابقة إلى حالة Git وقت كل مرحلة.
@@ -181,3 +214,11 @@ Preserve the new UI, Arabic/English, RTL/LTR, mobile-first layout and modular st
 ## Next Steps
 
 User microphone test for Palestinian Arabic, latency and interruption. Review historical sources before wider deployment. No journey writes in this phase.
+
+### Gemini translation and speech
+- /translate now uses server-side Gemini 3.1 Flash-Lite for free-form Arabic/English text and microphone transcription plus translation. Gemini 3.1 Flash TTS Preview reads translations with the guide's shared Kore/Puck choice. Uses GEMINI_API_KEY. Inputs sent to Google on submission. Limits: 4,000 characters, 30 seconds per recording, 20 requests/minute per server.
+- TypeScript passed. Edge mobile viewport passed typed Palestinian Arabic to English, simulated mic with a real English Kore recording to Arabic, and Arabic TTS playback flow. Physical microphone, Puck playback and listening quality pending manual verification.
+
+### Render integration
+- Integrated Gemini translation, speech playback, product and landmark recognition with the Render voice ticket fixes. Configure GEMINI_API_KEY as a server secret. Explicit AI and vision provider settings take precedence.
+- Node 24 passed TypeScript, production build, 113 server tests in sequence and the local Render production smoke test. Hosted credentials and deployment require verification in Render.

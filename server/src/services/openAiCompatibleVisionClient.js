@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 export class VisionProviderError extends Error {
   constructor(code, message, { status = 503 } = {}) {
     super(message);
@@ -42,7 +44,7 @@ export async function requestOpenAiCompatibleVisionJson(config, {
 
   let response;
   try {
-    response = await fetchImpl(endpoint, {
+    const request = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -63,7 +65,13 @@ export async function requestOpenAiCompatibleVisionJson(config, {
         ],
       }),
       signal,
-    });
+    };
+    response = await fetchImpl(endpoint, request);
+    if (config.retryTransientVisionError && [500, 502, 503, 504].includes(response.status)) {
+      await response.body?.cancel();
+      await delay(1000, undefined, { signal });
+      response = await fetchImpl(endpoint, request);
+    }
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
     throw new VisionProviderError('VISION_PROVIDER_UNAVAILABLE', 'Vision provider is temporarily unavailable', { status: 502 });

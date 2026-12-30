@@ -44,6 +44,7 @@ const placeRepository = createPlaceRepository(database.models);
 const voice = createVoiceRelay({ config, repository: placeRepository, Event: database.models.Event });
 const app = createApp({
   voiceTicket: voice.ticket,
+  translationKey: config.geminiApiKey,
   isDatabaseReady: () => database.isReady(),
   authRepository: createAuthRepository(database.models),
   secureCookies: config.secureCookies,

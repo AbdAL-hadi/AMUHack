@@ -31,12 +31,33 @@ function browserOrigin(value, name) {
   return url.origin;
 }
 
+function visionConfig(env) {
+  const provider = (env.HERITAGE_VISION_PROVIDER || (env.RENDER === 'true' && env.GEMINI_API_KEY ? 'gemini' : '')).trim().toLowerCase();
+  if (provider === 'gemini') {
+    // Pin the destination so the shared Gemini key only goes to Google.
+    return {
+      heritageVisionProvider: 'openai-compatible',
+      heritageVisionEndpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      heritageVisionApiKey: env.GEMINI_API_KEY || '',
+      heritageVisionModel: 'gemini-3.1-flash-lite',
+      retryTransientVisionError: true,
+    };
+  }
+  return {
+    heritageVisionProvider: provider,
+    heritageVisionEndpoint: env.HERITAGE_VISION_ENDPOINT || '',
+    heritageVisionApiKey: env.HERITAGE_VISION_API_KEY || '',
+    heritageVisionModel: env.HERITAGE_VISION_MODEL || 'gpt-4o-mini',
+  };
+}
+
 export function readConfig(env = process.env) {
   const mongoUri = env.MONGODB_URI;
   if (!mongoUri || !/^mongodb(?:\+srv)?:\/\//.test(mongoUri)) {
     throw new Error('Set MONGODB_URI in server/.env (see server/.env.example)');
   }
   const onRender = env.RENDER === 'true';
+  const vision = visionConfig(env);
   const production = env.NODE_ENV === 'production';
   const clientOrigin = browserOrigin(env.CORS_ORIGIN || env.CLIENT_ORIGIN, 'CORS_ORIGIN or CLIENT_ORIGIN');
   const renderOrigin = browserOrigin(env.RENDER_EXTERNAL_URL, 'RENDER_EXTERNAL_URL');
@@ -62,17 +83,14 @@ export function readConfig(env = process.env) {
     orsBaseUrl: env.ORS_BASE_URL || 'https://api.openrouteservice.org',
     orsProfile: env.ORS_PROFILE || 'foot-walking',
     orsTimeoutMs: positiveInteger(env.ORS_TIMEOUT_MS, 10000, 'ORS_TIMEOUT_MS', 30000),
-    aiProvider: env.AI_PROVIDER || 'rules',
+    aiProvider: env.AI_PROVIDER || (onRender && env.GEMINI_API_KEY ? 'gemini' : 'rules'),
     geminiApiKey: env.GEMINI_API_KEY || '',
-    geminiModel: env.GEMINI_MODEL || 'gemini-2.0-flash',
+    geminiModel: env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
     aiTimeoutMs: positiveInteger(env.AI_TIMEOUT_MS, 8000, 'AI_TIMEOUT_MS', 30000),
     aiMaxCandidates: positiveInteger(env.AI_MAX_CANDIDATES, 20, 'AI_MAX_CANDIDATES', 100),
     aiMaxOutputTokens: positiveInteger(env.AI_MAX_OUTPUT_TOKENS, 1000, 'AI_MAX_OUTPUT_TOKENS', 4096),
-    heritageVisionProvider: env.HERITAGE_VISION_PROVIDER || '',
-    heritageVisionEndpoint: env.HERITAGE_VISION_ENDPOINT || '',
-    heritageVisionApiKey: env.HERITAGE_VISION_API_KEY || '',
-    heritageVisionModel: env.HERITAGE_VISION_MODEL || 'gpt-4o-mini',
-    heritageVisionTimeoutMs: positiveInteger(env.HERITAGE_VISION_TIMEOUT_MS, 15000, 'HERITAGE_VISION_TIMEOUT_MS', 60000),
+    ...vision,
+    heritageVisionTimeoutMs: positiveInteger(env.HERITAGE_VISION_TIMEOUT_MS, vision.retryTransientVisionError ? 40000 : 15000, 'HERITAGE_VISION_TIMEOUT_MS', 60000),
   });
 }
 

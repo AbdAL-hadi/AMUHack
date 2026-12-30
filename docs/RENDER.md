@@ -22,7 +22,7 @@ The server listens on `0.0.0.0` and uses Render’s `PORT`. Express serves `dist
 | `SKIP_INSTALL_DEPS` | `true` to use the explicit lockfile installs in the build command |
 | `VITE_API_URL` | `/api` at build time |
 | `MONGODB_URI` | Set the existing Atlas connection string as a Render secret |
-| `GEMINI_API_KEY` | Optional Render secret for live voice. Add `AI_PROVIDER=gemini` to enable AI itinerary ranking. |
+| `GEMINI_API_KEY` | Server secret for live voice, translation, speech playback, both image scanners and itinerary ranking. On Render, explicit provider settings override Gemini defaults. Use `HERITAGE_VISION_PROVIDER=gemini` and `AI_PROVIDER=gemini` to replace mock or rules settings. |
 | `CORS_ORIGIN` | Optional HTTPS origin for a custom domain, such as `https://palestinepath.example` |
 
 Render supplies `RENDER_EXTERNAL_URL`, which the API and voice relay use as an allowed browser origin. Render terminates TLS. Login and voice ticket cookies are issued with `Secure` in production. Add any existing routing, image analysis, media storage, or admin API credentials through the Render Dashboard. See the [server environment template](../server/.env.example) for variable names. Keep credentials out of all `VITE_*` variables because Vite publishes them in the frontend bundle. [Render environment variables](https://render.com/docs/environment-variables) · [Render secrets](https://render.com/docs/configure-environment-variables)
